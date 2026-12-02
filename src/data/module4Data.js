@@ -1385,4 +1385,81 @@ window.LMS_DATA.MODULE_4_DATA = {
       },
     ],
   },
+  videoQuizQuestions: [
+    {
+      id: 'm4-vq-1',
+      number: 1,
+      question:
+        'En el mapeo cruzado de copias de seguridad, ¿cómo se conectan los tres marcos?',
+      options: [
+        'ISO, NIST y CIS prohíben usar automatización y piden copias manuales sin cifrado.',
+        'ISO 27002 (Control 8.13) exige respaldo de información, NIST CSF 2.0 (Recover RC.RP) valida la capacidad de restauración y CIS v8.1 (Control 11) prescribe cómo automatizar y aislar las copias.',
+        'Cada marco exige comprar tres herramientas de backup distintas e incompatibles.',
+        'Solo CIS Controls menciona copias de seguridad; ISO y NIST no contemplan continuidad.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Este ejemplo clásico ilustra la sinergia integral: ISO define el requisito auditable (8.13), NIST mide el resultado de recuperación (RC.RP) y CIS detalla la ejecución técnica (11.2, 11.4, 11.5).',
+    },
+    {
+      id: 'm4-vq-2',
+      number: 2,
+      question:
+        '¿Qué ventaja operativa obtiene una organización al usar una matriz de trazabilidad unificada?',
+      options: [
+        'Triplicar el esfuerzo manual redactando tres informes distintos por cada control.',
+        'Evita duplicar controles técnicos y permite que una misma evidencia de CIS sirva simultáneamente para auditorías ISO y reportes de madurez NIST.',
+        'Omitir la recolección de evidencias técnicas ante los auditores externos.',
+        'Reemplazar por completo las revisiones de la alta dirección.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'La matriz unificada ("auditar una vez, cumplir múltiples") reduce la fricción operativa permitiendo que una evidencia técnica verificada satisfaga múltiples marcos.',
+    },
+    {
+      id: 'm4-vq-3',
+      number: 3,
+      question:
+        'Al presentar reportes ejecutivos al Directorio, ¿cómo se debe traducir una métrica técnica de CIS Controls?',
+      options: [
+        'Leyendo líneas crudas de reglas de iptables sin contexto de negocio.',
+        'Convirtiendo el porcentaje técnico (ej. 98% endpoints con MFA) en nivel de reducción de riesgo, madurez NIST (Tier) y porcentaje de cumplimiento ISO.',
+        'Omitiendo los indicadores numéricos y mostrando solo capturas del SIEM.',
+        'Reportando únicamente las fallas resueltas hace más de cinco años.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'El Directorio toma decisiones financieras y de riesgo; traducir salvaguardas CIS a Tiers de NIST y cumplimiento ISO conecta la inversión técnica con la gobernanza.',
+    },
+    {
+      id: 'm4-vq-4',
+      number: 4,
+      question:
+        '¿Qué papel cumple CIS Controls v8.1 frente a ISO/IEC 27001:2022?',
+      options: [
+        'Anula la validez legal de las Cláusulas 4 a 10 de ISO 27001.',
+        'Actúa como el "Cómo" prescriptivo y técnico que operacionaliza los controles del Anexo A exigidos por ISO.',
+        'Sirve exclusivamente como glosario de términos legales para contratos laborales.',
+        'Sustituye la Declaración de Aplicabilidad (SoA) durante certificaciones ISO.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'ISO dice "QUÉ" debe protegerse y gobernarse, mientras CIS Controls especifica "CÓMO" configurarlo paso a paso para generar evidencia verificable.',
+    },
+    {
+      id: 'm4-vq-5',
+      number: 5,
+      question:
+        '¿Por qué un reporte ejecutivo efectivo combina cumplimiento normativo con métricas de resiliencia?',
+      options: [
+        'Porque las regulaciones prohíben reportar métricas de recuperación (RTO/RPO).',
+        'Porque al Directorio le interesa tanto aprobar auditorías legales (ISO) como saber qué tan rápido puede recuperarse el negocio ante un incidente (NIST/CIS).',
+        'Para evitar realizar simulacros reales de restauración o respuesta.',
+        'Porque un solo certificado en papel garantiza inmunidad técnica ante ataques.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'La gobernanza moderna equilibra el cumplimiento normativo auditable (ISO) con la resiliencia operativa real y medible frente a ciberincidentes (NIST + CIS).',
+    },
+  ],
 };

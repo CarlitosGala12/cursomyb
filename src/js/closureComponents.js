@@ -137,7 +137,7 @@
       })
       .join('');
 
-    return `
+    const innerHtml = `
       <div class="max-w-5xl mx-auto space-y-6 pb-12">
         <div class="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-5 sm:p-6 shadow-xl">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -197,10 +197,18 @@
         }
       </div>
     `;
+    return window.LMS_CAMPUS_VIEWS.renderExamSecurityWrapper(
+      'final-exam',
+      'Evaluación Final Certificable (20 Preguntas)',
+      state.finalExamSubmitted,
+      state,
+      innerHtml
+    );
   }
 
-  function renderClosureView(state) {
+  function renderClosureView(state, uiState) {
     const closure = window.LMS_DATA.CLOSURE_DATA;
+    const uState = uiState || {};
     const selectedLayerId = state.closureSelectedLayerId || 'layer-iso';
     const activeLayer =
       closure.ecosystemLayers.find((l) => l.id === selectedLayerId) ||
@@ -368,23 +376,89 @@
       })
       .join('');
 
-    // Estado del Certificado
-    const hasPassedFinal =
-      state.finalExamScore !== null && state.finalExamScore >= 70;
-    const isDiplomaUnlocked =
-      hasPassedFinal || Boolean(state.closureInstructorPreview);
-    const certMeta = closure.certificateMeta;
-    const displayScore =
-      state.finalExamScore !== null ? `${state.finalExamScore}%` : '85% (Vista Previa Instructor)';
+    // Estado de Certificados Modulares y Final (sin vista previa hasta terminar)
+    const moduleCerts = window.LMS_STORAGE.computeModuleCertificates(state);
+    const finalStatus = window.LMS_STORAGE.computeFinalCourseCertificateStatus(state);
+    const activeModCert =
+      moduleCerts.find(
+        (m) => m.moduleId === uState.closureSelectedModCertId && m.isUnlocked
+      ) || null;
     const issueDate = new Date().toLocaleDateString('es-PE', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-    const participantName =
-      (state.studentName || '').trim() || 'Participante G4-CIBER-2026';
 
-    const certificateSectionHtml = isDiplomaUnlocked
+    const moduleCertCardsHtml = moduleCerts
+      .map(
+        (mc) => `
+        <div class="rounded-xl border p-4 space-y-3 ${
+          mc.isUnlocked
+            ? 'bg-emerald-950/25 border-emerald-500/45'
+            : 'bg-slate-950/75 border-slate-800'
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              ${escapeHtml(mc.code)} • ${escapeHtml(mc.hoursLabel)}
+            </span>
+            ${
+              mc.isUnlocked
+                ? `<span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Aprobado (${mc.score}%)</span></span>`
+                : `<span class="inline-flex items-center gap-1 text-xs font-bold text-slate-400"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i><span>Bloqueado</span></span>`
+            }
+          </div>
+          <h3 class="text-sm font-extrabold text-white">${escapeHtml(mc.title)}</h3>
+          <div class="text-xs text-slate-300 flex items-center justify-between">
+            <span>Procesos: ${mc.completedProcessesCount}/8</span>
+            <span>Nota: ${mc.score !== null ? `${mc.score}%` : 'Pendiente (≥ 70%)'}</span>
+          </div>
+          ${
+            mc.isUnlocked
+              ? `<button type="button" data-action="select-closure-mod-cert" data-module-id="${escapeHtml(mc.moduleId)}" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i><span>Ver e Imprimir Certificado (${escapeHtml(mc.code)})</span></button>`
+              : `<button type="button" data-action="go-to-module-from-cert" data-module-id="${escapeHtml(mc.moduleId)}" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Ir a completar ${escapeHtml(mc.code)} →</button>`
+          }
+        </div>
+      `
+      )
+      .join('');
+
+    const activeModCertSectionHtml = activeModCert
+      ? `
+      <div class="space-y-4 pt-2">
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            Certificado Modular Oficial — ${escapeHtml(activeModCert.code)} (${escapeHtml(activeModCert.hoursLabel)})
+          </span>
+          <button type="button" data-action="print-closure-diploma" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimir / Guardar PDF (${escapeHtml(activeModCert.code)})</span>
+          </button>
+        </div>
+        ${window.LMS_CAMPUS_VIEWS.renderCyberCertificateCard({
+          id: 'closure-module-diploma-printable',
+          nameDisplayId: 'closure-diploma-name-display',
+          certificateTitle: `CERTIFICADO DE APROBACIÓN — ${activeModCert.code}`,
+          subtitlePrefix: `POR HABER COMPLETADO Y APROBADO SATISFACTORIAMENTE EL ${activeModCert.code} DEL PROGRAMA DE CIBERSEGURIDAD (G4-CIBER-2026):`,
+          programTitle: `${activeModCert.title} (${activeModCert.frameworkBadge})`,
+          studentName: state.studentName,
+          studentDni: state.studentDni,
+          studentOrganization: state.studentOrganization,
+          hoursLabel: activeModCert.hoursLabel,
+          gradePercent: activeModCert.score,
+          verificationCode: activeModCert.verificationCode,
+          issueDate: issueDate,
+          frameworkMetrics: [
+            { label: `MOD${activeModCert.moduleNumber}`, value: activeModCert.score ?? 100, color: '#0284C7' },
+            { label: 'PROC', value: 100, color: '#0D9488' },
+            { label: 'HRS', value: 100, color: '#D97706' },
+            { label: 'NOTA', value: activeModCert.score ?? 100, color: '#059669' },
+          ],
+        })}
+      </div>
+    `
+      : '';
+
+    const certificateSectionHtml = finalStatus.isUnlocked
       ? `
       <div class="space-y-5">
         <div class="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 p-4 rounded-xl bg-slate-950/80 border border-slate-800">
@@ -402,174 +476,93 @@
             />
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            ${
-              !hasPassedFinal && state.closureInstructorPreview
-                ? `
-              <button
-                type="button"
-                data-action="toggle-closure-instructor-preview"
-                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 cursor-pointer"
-              >
-                Salir de Vista Previa
-              </button>
-            `
-                : ''
-            }
-            <button
-              type="button"
-              data-action="print-closure-diploma"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 cursor-pointer"
-            >
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              Descargar / Imprimir Certificado en PDF
-            </button>
-          </div>
+          <button
+            type="button"
+            data-action="print-closure-diploma"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 cursor-pointer shrink-0"
+          >
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Descargar / Imprimir Certificado Final en PDF
+          </button>
         </div>
 
-        ${
-          !hasPassedFinal && state.closureInstructorPreview
-            ? `
-          <div class="no-print p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-center gap-2">
-            <i data-lucide="eye" class="w-4 h-4 text-amber-400 shrink-0"></i>
-            <span><strong>Modo Vista Previa Instructor activo:</strong> visualizando el diseño oficial del diploma antes de rendir el Examen Final (puntaje actual: ${
-              state.finalExamScore !== null ? state.finalExamScore + '%' : 'Pendiente'
-            }).</span>
-          </div>
-        `
-            : ''
-        }
-
-        <!-- DIPLOMA HORIZONTAL INSTITUCIONAL A4 -->
-        <div
-          id="closure-diploma-printable"
-          class="relative rounded-2xl border-4 border-amber-500/80 bg-gradient-to-br from-[#071329] via-[#0c1f3f] to-[#08152b] p-6 sm:p-10 text-white shadow-2xl overflow-hidden"
-        >
-          <div class="border-2 border-amber-400/40 rounded-xl p-6 sm:p-10 relative space-y-6">
-            <!-- Header Institucional -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-400/30 pb-5">
-              <div class="flex items-center gap-3">
-                <div class="p-3 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300">
-                  <i data-lucide="shield-check" class="w-8 h-8"></i>
-                </div>
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-                    Programa Especializado en Ciberseguridad
-                  </div>
-                  <h3 class="text-2xl sm:text-3xl font-black tracking-wide text-white mt-0.5">
-                    ${escapeHtml(certMeta.headerTitle)}
-                  </h3>
-                </div>
-              </div>
-
-              <!-- Sello de Verificación -->
-              <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/50 self-start sm:self-center">
-                <i data-lucide="award" class="w-7 h-7 text-amber-300 shrink-0"></i>
-                <div class="text-left">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Sello Verificado</div>
-                  <div class="text-xs font-mono font-bold text-white">${escapeHtml(
-                    state.certificateVerificationCode || 'CERT-G4-2026-7492'
-                  )}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Cuerpo del Diploma -->
-            <div class="text-center space-y-4 py-3">
-              <p class="text-xs sm:text-sm uppercase tracking-[0.18em] text-slate-300">
-                Se otorga el presente certificado a:
-              </p>
-              <div
-                id="closure-diploma-name-display"
-                class="text-2xl sm:text-4xl font-black text-amber-300 tracking-tight border-b-2 border-amber-400/40 pb-3 max-w-2xl mx-auto"
-              >
-                ${escapeHtml(participantName)}
-              </div>
-              ${
-                state.studentDni
-                  ? `<div class="text-xs sm:text-sm font-mono font-bold text-slate-200 tracking-wider">DNI / Documento de Identidad: <span class="text-amber-300">${escapeHtml(
-                      state.studentDni
-                    )}</span></div>`
-                  : ''
-              }
-              <p class="text-xs sm:text-sm text-slate-200 max-w-3xl mx-auto leading-relaxed pt-1">
-                Por haber aprobado satisfactoriamente el curso digital autogestionado:
-              </p>
-              <div class="text-base sm:text-xl font-extrabold text-white max-w-3xl mx-auto">
-                "${escapeHtml(certMeta.courseTitle)}"
-              </div>
-            </div>
-
-            <!-- Metadatos Oficiales -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-amber-400/25 text-center">
-              <div class="p-3 rounded-lg bg-slate-950/50 border border-amber-400/20">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Código y Modalidad</div>
-                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">
-                  ${escapeHtml(certMeta.courseCode)} • ${escapeHtml(
-                    certMeta.modality
-                  )}
-                </div>
-              </div>
-              <div class="p-3 rounded-lg bg-slate-950/50 border border-amber-400/20">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Duración Certificada</div>
-                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">${escapeHtml(
-                  certMeta.duration
-                )}</div>
-              </div>
-              <div class="p-3 rounded-lg bg-slate-950/50 border border-amber-400/20">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Calificación Obtenida</div>
-                <div class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5">${escapeHtml(
-                  displayScore
-                )}</div>
-              </div>
-              <div class="p-3 rounded-lg bg-slate-950/50 border border-amber-400/20">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Fecha de Emisión</div>
-                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">${escapeHtml(
-                  issueDate
-                )}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ${window.LMS_CAMPUS_VIEWS.renderCyberCertificateCard({
+          id: 'closure-diploma-printable',
+          nameDisplayId: 'closure-diploma-name-display',
+          certificateTitle: 'CERTIFICADO DE APROBACIÓN',
+          subtitlePrefix:
+            'POR HABER CULMINADO Y APROBADO SATISFACTORIAMENTE EL PROGRAMA ESPECIALIZADO EN CIBERSEGURIDAD (G4-CIBER-2026):',
+          programTitle:
+            'MARCOS Y BUENAS PRÁCTICAS DE CIBERSEGURIDAD: ISO/IEC 27001/27002:2022, NIST CSF 2.0 Y CIS CONTROLS v8.1',
+          studentName: state.studentName,
+          studentDni: state.studentDni,
+          studentOrganization: state.studentOrganization,
+          hoursLabel: finalStatus.hoursLabel,
+          gradePercent: finalStatus.finalExamScore,
+          verificationCode: finalStatus.verificationCode,
+          issueDate: issueDate,
+          frameworkMetrics: [
+            { label: 'ISO', value: state.quizScore ?? 100, color: '#0284C7' },
+            { label: 'NIST', value: state.mod2QuizScore ?? 100, color: '#0D9488' },
+            { label: 'CIS', value: state.mod3QuizScore ?? 100, color: '#D97706' },
+            { label: 'FINAL', value: finalStatus.finalExamScore ?? 100, color: '#059669' },
+          ],
+        })}
       </div>
     `
       : `
-      <div class="no-print rounded-2xl border border-amber-500/35 bg-slate-950/85 p-6 sm:p-8 text-center space-y-5">
+      <div id="closure-final-locked" class="no-print rounded-2xl border-2 border-amber-500/35 bg-slate-950/90 p-6 sm:p-8 text-center space-y-5">
         <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center mx-auto">
           <i data-lucide="lock" class="w-8 h-8"></i>
         </div>
         <div class="space-y-2 max-w-xl mx-auto">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            Certificado Final Bloqueado • Sin Vista Previa
+          </span>
           <h3 class="text-lg sm:text-xl font-extrabold text-white">
-            Certificado Digital Bloqueado hasta Aprobar la Evaluación Final (≥ 70%)
+            Disponible únicamente al finalizar todo el curso (100%)
           </h3>
           <p class="text-sm text-slate-300">
-            Puntaje actual registrado en Evaluación Final:
-            <strong class="text-amber-300">${
-              state.finalExamScore !== null
-                ? `${state.finalExamScore}%`
-                : 'Pendiente por rendir'
-            }</strong>.
-            Completa el Examen Final Integrador con al menos 70% para emitir tu diploma oficial.
+            Completa la Sección 0, los 4 módulos (8/8 procesos cada uno) y aprueba la Evaluación Final con al menos 70% para desbloquear tu Certificado Final.
           </p>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-left text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Sección 0</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.sectionZeroDone ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${finalStatus.sectionZeroDone ? 'Completada' : 'Pendiente'}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Módulos 1 al 4</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.allModulesDone ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${finalStatus.completedModulesCount} / 4 completados</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Evaluación Final</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.finalExamPassed ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${
+              finalStatus.finalExamScore !== null
+                ? `${finalStatus.finalExamScore}% (mín. 70%)`
+                : 'Pendiente por rendir'
+            }</p>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            data-action="select-final-exam"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold cursor-pointer"
-          >
+          <button type="button" data-action="select-final-exam" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold cursor-pointer">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             Ir a Rendir el Examen Final
           </button>
-
-          <button
-            type="button"
-            data-action="toggle-closure-instructor-preview"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 cursor-pointer"
-          >
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-            Modo Vista Previa Instructor
+          <button type="button" data-action="select-dashboard" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+            <i data-lucide="award" class="w-4 h-4 text-cyan-400"></i>
+            Volver al Panel de Módulos
           </button>
         </div>
       </div>
@@ -723,14 +716,37 @@
           </div>
         </section>
 
-        <!-- 5. GENERADOR Y DESCARGA DEL CERTIFICADO DIGITAL -->
+        <!-- 5. CERTIFICADOS POR MÓDULO (4 HORAS C/U) -->
+        <section class="rounded-2xl border border-cyan-500/35 bg-slate-900/90 p-5 sm:p-6 space-y-5">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                5. Acreditación Modular Independiente (4 Horas c/u)
+              </span>
+              <h2 class="text-xl font-bold text-white mt-1">
+                Certificados por Módulo Completado y Aprobado
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Cada módulo completado (8/8 procesos) y aprobado (≥ 70% en Comprueba) desbloquea su propio certificado oficial con horas académicas y nota obtenida.
+              </p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+              Desbloqueados: ${moduleCerts.filter((m) => m.isUnlocked).length} / 4
+            </span>
+          </div>
+
+          <div class="no-print grid grid-cols-1 md:grid-cols-2 gap-4">${moduleCertCardsHtml}</div>
+          ${activeModCertSectionHtml}
+        </section>
+
+        <!-- 6. CERTIFICADO FINAL DEL CURSO (BLOQUEADO HASTA FINALIZAR EL CURSO - SIN VISTA PREVIA) -->
         <section class="rounded-2xl border border-amber-500/35 bg-slate-900/90 p-5 sm:p-6 space-y-5">
           <div class="no-print">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
-              5. Acreditación Digital Oficial
+              6. Acreditación Final Oficial del Programa (24 Horas Académicas)
             </span>
             <h2 class="text-xl font-bold text-white mt-1">
-              Generador y Descarga del Certificado Digital de Aprobación
+              Certificado Final de Culminación y Aprobación
             </h2>
           </div>
 

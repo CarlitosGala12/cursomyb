@@ -1861,4 +1861,81 @@ window.LMS_DATA.MODULE_2_DATA = {
       },
     ],
   },
+  videoQuizQuestions: [
+    {
+      id: 'm2-vq-1',
+      number: 1,
+      question:
+        '¿Cómo se estructura jerárquicamente el Core de NIST CSF 2.0?',
+      options: [
+        'En 114 controles numerados secuencialmente sin agrupación por resultados.',
+        'En 6 Funciones principales, divididas en Categorías y estas a su vez en Subcategorías de resultados específicos.',
+        'Únicamente en 3 niveles de madurez llamados IG1, IG2 e IG3.',
+        'En cláusulas legales obligatorias de cumplimiento penal empresarial.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'El Core de NIST CSF 2.0 organiza resultados de ciberseguridad en 6 Funciones (GV, ID, PR, DE, RS, RC), subdivididas en 22 Categorías y 106 Subcategorías específicas.',
+    },
+    {
+      id: 'm2-vq-2',
+      number: 2,
+      question:
+        '¿Por qué la función GOVERN (GV) se representa rodeando o articulando a las otras 5 funciones?',
+      options: [
+        'Porque es una fase opcional aplicable solo a empresas que desarrollan software propio.',
+        'Porque sustituye por completo las labores de monitoreo SIEM y respaldo de copias.',
+        'Porque establece las políticas, roles, estrategia de riesgo y supervisión de cadena de suministro que gobiernan todo el ciclo operativo.',
+        'Porque solo interviene después de que ha ocurrido una brecha de ransomware.',
+      ],
+      correctIndex: 2,
+      explanation:
+        'La gran novedad de CSF 2.0 es colocar a GOVERN (GV) en el centro/envolvente para alinear la estrategia directiva, el apetito de riesgo y proveedores (GV.SC) con las 5 funciones técnicas.',
+    },
+    {
+      id: 'm2-vq-3',
+      number: 3,
+      question:
+        'En la simulación de ransomware del video, ¿qué función del NIST permite detectar comportamiento anómalo de cifrado en los endpoints?',
+      options: [
+        'La función Recover (RC), ejecutando restauración de bases históricas.',
+        'La función Govern (GV), redactando actas anuales de directorio.',
+        'La función Detect (DE), mediante monitoreo continuo (DE.CM) y análisis de eventos adversos (DE.AE).',
+        'La función Identify (ID), realizando inventario inicial de licencias físicas.',
+      ],
+      correctIndex: 2,
+      explanation:
+        'Detect (DE) integra el monitoreo continuo (DE.CM) y el análisis de eventos adversos (DE.AE) para identificar tempranamente actividad anómala de cifrado masivo.',
+    },
+    {
+      id: 'm2-vq-4',
+      number: 4,
+      question:
+        'Una vez detectado un ransomware activo, ¿qué acción corresponde a la función Respond (RS)?',
+      options: [
+        'Posponer toda acción técnica hasta terminar la auditoría del año siguiente.',
+        'Contener y aislar los segmentos de red o equipos infectados (RS.MI) y activar la comunicación de incidentes (RS.CO).',
+        'Comprar nuevas estaciones de trabajo sin investigar el vector de acceso inicial.',
+        'Desactivar las bitácoras de seguridad para liberar almacenamiento.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Respond (RS) busca frenar el impacto inmediato mediante mitigación/contención (RS.MI), análisis forense (RS.AN) y coordinación/comunicación oficial (RS.CO).',
+    },
+    {
+      id: 'm2-vq-5',
+      number: 5,
+      question:
+        '¿Qué garantiza que la función Recover (RC) sea exitosa tras un ataque de cifrado?',
+      options: [
+        'Contar con copias de seguridad inmutables, limpias y previamente probadas para restaurar servicios críticos (RC.RP).',
+        'Pagar inmediatamente el rescate solicitado por los atacantes sin respaldo.',
+        'Dejar los respaldos conectados por SMB con acceso de escritura abierta desde toda la red.',
+        'Formatear todos los servidores sin validar la integridad de la información restaurada.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'La recuperación efectiva (RC.RP) exige backups aislados/inmutables, libres de malware y sometidos a pruebas periódicas de restauración dentro del RTO/RPO.',
+    },
+  ],
 };

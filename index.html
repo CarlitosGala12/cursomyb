@@ -48,42 +48,27 @@
 
     <!-- SHELL DEL CAMPUS VIRTUAL (VISIBLE TRAS REGISTRARSE / INGRESAR) -->
     <div id="lms-campus-shell" class="min-h-screen flex flex-col">
-      <!-- 1. HEADER SUPERIOR FIJO (Campus Romero Light) -->
+      <!-- 1. BARRA SUPERIOR FIJA (Navegación Limpia sin Sidebar) -->
       <header
         id="lms-header"
-        class="no-print fixed top-0 left-0 right-0 z-40 h-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 text-[#1E293B] shadow-sm"
+        class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 text-[#1E293B] shadow-xs"
       ></header>
 
-      <!-- CONTENEDOR PRINCIPAL DE TRABAJO BAJO EL HEADER FIJO -->
-      <div class="pt-20 flex-1 flex max-w-[1600px] w-full mx-auto relative">
-        <!-- 2. BARRA LATERAL IZQUIERDA PLEGABLE (Temario Estructurado - Desktop) -->
-        <aside
-          id="lms-sidebar-desktop"
-          class="no-print hidden lg:block w-80 xl:w-[340px] shrink-0 h-[calc(100vh-5rem)] sticky top-20 transition-all duration-300"
-        ></aside>
+      <!-- 2. BARRA DE PROGRESO GLOBAL ÚNICA DE 6 ETAPAS -->
+      <div id="lms-global-progress" class="no-print"></div>
 
-        <!-- BARRA LATERAL MÓVIL (Drawer Desplegable) -->
-        <div
-          id="lms-mobile-drawer"
-          class="no-print hidden fixed inset-0 top-20 z-30 lg:hidden"
-        >
-          <div
-            id="lms-sidebar-mobile-content"
-            class="w-80 max-w-[85vw] h-full shadow-2xl bg-white"
-          ></div>
-          <div
-            id="mobile-sidebar-backdrop"
-            class="flex-1 bg-slate-950/50 backdrop-blur-sm"
-          ></div>
-        </div>
-
-        <!-- 3. CONTENEDOR PRINCIPAL DINÁMICO -->
-        <main
-          id="lms-main-content"
-          class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto"
-        ></main>
-      </div>
+      <!-- 3. CONTENEDOR PRINCIPAL CENTRADO SIN BARRA LATERAL -->
+      <main
+        id="lms-main-content"
+        class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"
+      ></main>
     </div>
+
+    <!-- MODAL DE ALERTA DE INTEGRIDAD EN EVALUACIONES (3 STRIKES) -->
+    <div
+      id="lms-exam-warning-modal"
+      class="hidden fixed inset-0 z-[100] items-center justify-center p-4 bg-rose-950/90 backdrop-blur-md"
+    ></div>
 
     <!-- MODAL DE CERTIFICADO Y REQUISITOS -->
     <div

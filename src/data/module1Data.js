@@ -2337,5 +2337,82 @@ window.LMS_DATA = {
         },
       ],
     },
+    videoQuizQuestions: [
+      {
+        id: 'm1-vq-1',
+        number: 1,
+        question:
+          '¿Cuál es la función principal de la Declaración de Aplicabilidad (SoA) en ISO/IEC 27001:2022?',
+        options: [
+          'Reemplazar por completo la matriz de riesgos y las políticas internas del SGSI.',
+          'Justificar qué controles de los 93 del Anexo A se incluyen o excluyen según el análisis de riesgos y vincular su estado de implementación.',
+          'Servir únicamente como registro de incidentes de malware reportados al equipo de TI.',
+          'Sustituir las cláusulas mandatorias 4 a 10 por una lista técnica de firewall.',
+        ],
+        correctIndex: 1,
+        explanation:
+          'La SoA es el documento obligatorio (Cláusula 6.1.3 d) que conecta el tratamiento de riesgos con los 93 controles del Anexo A, justificando inclusiones/exclusiones y estado real de implementación.',
+      },
+      {
+        id: 'm1-vq-2',
+        number: 2,
+        question:
+          '¿Qué ocurre en una auditoría de certificación si una empresa excluye un control del Anexo A sin una justificación documentada en la matriz de riesgos?',
+        options: [
+          'Se acepta verbalmente si el gerente de TI firma una carta simple.',
+          'El auditor ignora la exclusión mientras el presupuesto de TI sea bajo.',
+          'Se levanta una No Conformidad Mayor porque toda exclusión debe estar técnicamente justificada.',
+          'Se aplaza la revisión del Anexo A hasta la siguiente renovación trienal sin observaciones.',
+        ],
+        correctIndex: 2,
+        explanation:
+          'Excluir controles arbitrariamente sin respaldo en el análisis de riesgos vulnera la Cláusula 6.1.3 y constituye una No Conformidad Mayor que bloquea la certificación.',
+      },
+      {
+        id: 'm1-vq-3',
+        number: 3,
+        question:
+          '¿Por qué es una No Conformidad Mayor que el alcance del SGSI excluya un servidor cloud donde residen datos críticos de clientes?',
+        options: [
+          'Porque los servidores cloud siempre deben estar hospedados en instalaciones físicas propias.',
+          'Porque ISO 27001 solo audita estaciones de trabajo de escritorio y nunca nube pública.',
+          'Porque la Cláusula 4.3 prohíbe recortar el alcance para evadir responsabilidades sobre activos críticos del negocio.',
+          'Porque todos los proveedores cloud reciben automáticamente certificación ISO sin límites de alcance.',
+        ],
+        correctIndex: 2,
+        explanation:
+          'La Cláusula 4.3 exige considerar interfaces, dependencias y activos donde reside información sensible; excluir artificialmente activos críticos invalida el SGSI frente a auditoría.',
+      },
+      {
+        id: 'm1-vq-4',
+        number: 4,
+        question:
+          '¿Qué evidencia exige el auditor para validar el cumplimiento de la Cláusula 9.3 (Revisión por la Dirección)?',
+        options: [
+          'Correos informales mensuales entre analistas de soporte técnico.',
+          'Actas formales periódicas con entradas y salidas definidas donde la alta dirección evalúa el desempeño del SGSI.',
+          'Capturas de pantalla de antivirus instalados en computadoras personales.',
+          'Facturas de compra de licencias de software ofimático.',
+        ],
+        correctIndex: 1,
+        explanation:
+          'La Cláusula 9.3 exige entradas (métricas, auditorías, riesgos, no conformidades) y salidas/decisiones registradas formalmente por la Alta Dirección en actas periódicas.',
+      },
+      {
+        id: 'm1-vq-5',
+        number: 5,
+        question:
+          '¿Qué relación debe existir entre la matriz de riesgos y la SoA?',
+        options: [
+          'Son documentos independientes redactados sin ninguna vinculación entre sí.',
+          'Trazabilidad directa: los controles incluidos en la SoA deben responder a los riesgos identificados y tratados en la evaluación de riesgos.',
+          'La matriz de riesgos solo se revisa después de perder una certificación.',
+          'La SoA reemplaza a la evaluación de riesgos en organizaciones pequeñas.',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Todo control seleccionado en la SoA debe demostrar trazabilidad hacia los riesgos evaluados en la Cláusula 6.1.2 y su plan de tratamiento (6.1.3).',
+      },
+    ],
   },
 };

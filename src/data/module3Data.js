@@ -1697,4 +1697,81 @@ window.LMS_DATA.MODULE_3_DATA = {
       },
     ],
   },
+  videoQuizQuestions: [
+    {
+      id: 'm3-vq-1',
+      number: 1,
+      question:
+        '¿Por qué los Controles 01 (Activos Empresariales) y 02 (Software) ocupan los primeros lugares en CIS v8.1?',
+      options: [
+        'Porque solo aplican a organizaciones bancarias con centros de datos propios.',
+        'Porque es imposible proteger, parchar o monitorear hardware y software cuya existencia en la red se desconoce.',
+        'Porque reemplazan la necesidad de implementar MFA y respaldos aislados.',
+        'Porque fueron los últimos en añadirse únicamente en IG3.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'No se puede defender lo que no se conoce: sin inventario actualizado de hardware (Control 01) y software (Control 02), la gestión de parches, permisos y monitoreo queda ciega.',
+    },
+    {
+      id: 'm3-vq-2',
+      number: 2,
+      question:
+        '¿Qué técnica permite descubrir dispositivos conectados sin autorización a la red según el Control 01?',
+      options: [
+        'El escaneo activo/pasivo de red, registros DHCP y control de acceso basado en puertos (802.1X / filtrado MAC).',
+        'Enviar una encuesta anual por correo electrónico preguntando quién trajo una laptop.',
+        'Desactivar el servidor DHCP y asignar contraseñas compartidas de Wi-Fi.',
+        'Revisar únicamente las facturas de compra de hace cinco años.',
+      ],
+      correctIndex: 0,
+      explanation:
+        'CIS Control 01 combina herramientas de descubrimiento activo/pasivo (1.2, 1.3), correlación de logs DHCP (1.4) y control de acceso 802.1X para detectar y bloquear equipos no autorizados.',
+    },
+    {
+      id: 'm3-vq-3',
+      number: 3,
+      question:
+        '¿Qué busca lograr el inventario de software (Control 02) mediante listas de permitido (Allowlisting)?',
+      options: [
+        'Permitir que cualquier usuario instale software gratuito libremente.',
+        'Autorizar únicamente la ejecución de software legítimo y bloquear ejecutables o scripts no aprobados.',
+        'Aumentar el consumo de ancho de banda descargando actualizaciones no verificadas.',
+        'Eliminar los registros de auditoría de las aplicaciones de negocio.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Las salvaguardas 2.5, 2.6 y 2.7 establecen listas de software y scripts autorizados (Allowlisting) para impedir la ejecución de binarios maliciosos o herramientas no aprobadas.',
+    },
+    {
+      id: 'm3-vq-4',
+      number: 4,
+      question:
+        'Según el análisis del Control 06, ¿por qué las contraseñas robustas por sí solas ya no bastan?',
+      options: [
+        'Porque las contraseñas largas están prohibidas por CIS Controls v8.1.',
+        'Porque los sistemas operativos modernos ya no soportan contraseñas alfanuméricas.',
+        'Porque el phishing y las filtraciones masivas de credenciales permiten a los atacantes reutilizar contraseñas válidas si no existe un segundo factor.',
+        'Porque la gestión de accesos depende exclusivamente de firewalls perimetrales.',
+      ],
+      correctIndex: 2,
+      explanation:
+        'Aunque una contraseña sea compleja, puede capturarse mediante phishing o brechas de terceros; el MFA bloquea el acceso aun cuando el atacante posea la contraseña correcta.',
+    },
+    {
+      id: 'm3-vq-5',
+      number: 5,
+      question:
+        '¿En qué tres escenarios críticos exige autenticación multifactor (MFA) el grupo IG1 dentro del Control 06?',
+      options: [
+        'Solo para impresoras de red, escáneres USB y monitores externos.',
+        'Únicamente en redes Wi-Fi de invitados sin acceso corporativo.',
+        'En acceso a aplicaciones expuestas externamente (6.3), acceso remoto a la red (6.4) y cuentas con privilegios administrativos (6.5).',
+        'Exclusivamente en cuentas de lectura de documentos públicos.',
+      ],
+      correctIndex: 2,
+      explanation:
+        'Las salvaguardas 6.3, 6.4 y 6.5 (todas IG1 / ciberhigiene esencial) obligan MFA en aplicaciones externas, acceso remoto VPN/VDI y cuentas administrativas.',
+    },
+  ],
 };

@@ -431,20 +431,36 @@
       `;
     }
 
+    const nextLessonId =
+      currentIndex < lessons.length - 1 ? lessons[currentIndex + 1].id : '';
+
     return `
       <div class="space-y-6">
+        ${window.LMS_CAMPUS_VIEWS.renderAprendeLessonPillHeader(
+          'module-4',
+          lessons,
+          state.completedLessonsMod4 || {},
+          activeLesson.id
+        )}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           ${tabsHtml}
         </div>
 
         <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-4">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-violet-400">
-                ${escapeHtml(activeLesson.code)} • ${escapeHtml(
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-400">
+                  ${escapeHtml(activeLesson.code)} • ${escapeHtml(
       activeLesson.duration
     )}
-              </span>
+                </span>
+                ${
+                  isDone
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">✓ Lección completada y guardada</span>'
+                    : ''
+                }
+              </div>
               <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">
                 ${escapeHtml(activeLesson.title)}
               </h2>
@@ -452,35 +468,33 @@
                 ${escapeHtml(activeLesson.summary)}
               </p>
             </div>
-            <button
-              type="button"
-              data-action="toggle-mod4-lesson-completed"
-              data-lesson-id="${activeLesson.id}"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                isDone
-                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
-              }"
-            >
-              <i data-lucide="${
-                isDone ? 'check-circle-2' : 'circle'
-              }" class="w-4 h-4 ${
-      isDone ? 'text-emerald-400' : 'text-slate-400'
-    }"></i>
-              <span>${isDone ? 'Lección Completada' : 'Marcar Lección Lista'}</span>
-            </button>
+            <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border ${
+              isDone
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-800 border-slate-700 text-slate-200'
+            }">
+              Conceptos completados en esta lección: ${
+                window.LMS_STORAGE.getLessonTouchablesProgress(
+                  'module-4',
+                  activeLesson.id,
+                  state
+                ).completed
+              } de ${
+                window.LMS_STORAGE.getLessonTouchablesProgress(
+                  'module-4',
+                  activeLesson.id,
+                  state
+                ).total
+              }
+            </span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${conceptsHtml}</div>
+          ${window.LMS_CAMPUS_VIEWS.renderInteractiveConceptExplorer(
+            'module-4',
+            activeLesson,
+            state
+          )}
           ${specialHtml}
-
-          <div class="rounded-xl border border-violet-500/30 bg-violet-950/25 p-4 flex items-start gap-3">
-            <i data-lucide="shield-check" class="w-5 h-5 text-violet-400 shrink-0 mt-0.5"></i>
-            <div class="text-xs sm:text-sm text-violet-100 leading-relaxed">
-              <strong class="text-violet-300">Idea Fuerza de la Lección: </strong>
-              ${escapeHtml(activeLesson.takeaway)}
-            </div>
-          </div>
 
           <div class="space-y-2">
             <label for="mod4-note-${activeLesson.id}" class="block text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -496,47 +510,36 @@
             >${escapeHtml(noteText)}</textarea>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <button
-              type="button"
-              ${currentIndex <= 0 ? 'disabled' : ''}
-              data-action="select-mod4-lesson"
-              data-lesson-id="${
-                currentIndex > 0 ? lessons[currentIndex - 1].id : activeLesson.id
-              }"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200 disabled:opacity-40 cursor-pointer"
-            >
-              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-              Lección Anterior
-            </button>
+          ${
+            currentIndex > 0
+              ? `
+            <div class="flex justify-start">
+              <button
+                type="button"
+                data-action="select-mod4-lesson"
+                data-lesson-id="${lessons[currentIndex - 1].id}"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 cursor-pointer"
+              >
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                Lección Anterior
+              </button>
+            </div>
+          `
+              : ''
+          }
 
-            ${
-              currentIndex < lessons.length - 1
-                ? `
-              <button
-                type="button"
-                data-action="complete-and-next-mod4-lesson"
-                data-current-lesson="${activeLesson.id}"
-                data-next-lesson="${lessons[currentIndex + 1].id}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-violet-500 hover:bg-violet-400 text-slate-950 cursor-pointer"
-              >
-                Completar y Siguiente Lección
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
-            `
-                : `
-              <button
-                type="button"
-                data-action="toggle-mod4-lesson-completed"
-                data-lesson-id="${activeLesson.id}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer"
-              >
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                Completar Última Lección
-              </button>
-            `
-            }
-          </div>
+          ${window.LMS_CAMPUS_VIEWS.renderLessonConclusionGate({
+            moduleId: 'module-4',
+            lessonId: activeLesson.id,
+            lessonCode: activeLesson.code,
+            lessonTitle: activeLesson.title,
+            conclusionSummary: activeLesson.takeaway,
+            lessons: lessons,
+            completedMap: state.completedLessonsMod4 || {},
+            unlockedMap: state.unlockedConclusions || {},
+            nextLessonId: nextLessonId,
+            state: state,
+          })}
         </div>
       </div>
     `;
@@ -738,6 +741,12 @@
 
           ${renderCheckpoint(v2.id, v2.checkpointQuestion)}
         </div>
+
+        ${window.LMS_CAMPUS_VIEWS.renderVideoComprehensionQuiz(
+          'module-4',
+          mod4.videoQuizQuestions || [],
+          (state.videoQuizAnswers && state.videoQuizAnswers['module-4']) || {}
+        )}
       </div>
     `;
   }
@@ -777,37 +786,25 @@
       })
       .join('');
 
+    const exploredMap = (state.exploredLinks && state.exploredLinks['module-4']) || {};
+    const exploraProg = window.LMS_STORAGE.computeProcessTouchableProgress(
+      'module-4',
+      'explora',
+      state
+    );
     const docsHtml = exp.officialDocuments
-      .map(
-        (doc) => `
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-4 flex flex-col justify-between space-y-3">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">
-                ${escapeHtml(doc.category)}
-              </span>
-              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(
-                doc.formatBadge
-              )}</span>
-            </div>
-            <h4 class="text-sm font-bold text-white">${escapeHtml(
-              doc.title
-            )}</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(
-              doc.description
-            )}</p>
-          </div>
-          <a
-            href="${doc.url}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 text-xs font-bold text-violet-400 hover:text-violet-300"
-          >
-            Abrir documento oficial
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          </a>
-        </div>
-      `
+      .map((doc) =>
+        window.LMS_CAMPUS_VIEWS.renderTrackedTouchableLink({
+          moduleId: 'module-4',
+          resourceId: doc.id,
+          title: doc.title,
+          description: doc.description,
+          categoryBadge: doc.category,
+          metaBadge: doc.formatBadge,
+          href: doc.url,
+          isExplored: Boolean(exploredMap[doc.id]),
+          actionLabel: 'Abrir documento oficial',
+        })
       )
       .join('');
 
@@ -872,48 +869,42 @@
 
         <!-- Fuentes Oficiales -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-4">
-          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <i data-lucide="file-text" class="w-5 h-5 text-violet-400"></i>
-            Biblioteca Oficial de Mapeos Cruzados (CIS • NIST • ISO • INCIBE)
-          </h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-text" class="w-5 h-5 text-violet-400"></i>
+              Biblioteca Oficial de Mapeos Cruzados (CIS • NIST • ISO • INCIBE)
+            </h3>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 shrink-0">
+              Recursos explorados: ${exploraProg.completed} de ${exploraProg.total}
+            </span>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${docsHtml}</div>
         </div>
 
         <!-- Matriz Maestra Descargable -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(
-                exp.matrixTitle
-              )}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">${escapeHtml(
-                exp.matrixDescription
-              )}</p>
-            </div>
-            <button
-              type="button"
-              data-action="download-mod4-matrix-csv"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 text-xs font-extrabold cursor-pointer"
-            >
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>${
-                state.mod4MatrixDownloaded
-                  ? 'Descargar Matriz Nuevamente (.CSV)'
-                  : 'Descargar Matriz Integrada ISO-NIST-CIS (.CSV compatible con Excel)'
-              }</span>
-            </button>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(
+              exp.matrixTitle
+            )}</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">${escapeHtml(
+              exp.matrixDescription
+            )}</p>
           </div>
 
-          ${
-            state.mod4MatrixDownloaded
-              ? `
-            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 flex items-center gap-2">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-              <span>Matriz Integrada de 15 Controles Maestros exportada en CSV (UTF-8 con BOM) lista para abrir y editar en Microsoft Excel.</span>
-            </div>
-          `
-              : ''
-          }
+          ${window.LMS_CAMPUS_VIEWS.renderTrackedTouchableLink({
+            title: 'Matriz Integrada Maestra ISO 27001/27002 + NIST CSF 2.0 + CIS v8.1',
+            description:
+              'Descarga la matriz unificada de 15 controles maestros en CSV (UTF-8 con BOM compatible con Excel).',
+            categoryBadge: 'Plantilla Integrada GRC',
+            metaBadge: 'CSV (Excel UTF-8)',
+            isDownloadButton: true,
+            downloadAction: 'download-mod4-matrix-csv',
+            isExplored: Boolean(state.mod4MatrixDownloaded),
+            actionLabel: state.mod4MatrixDownloaded
+              ? 'Descargar Matriz Nuevamente (.CSV)'
+              : 'Descargar Matriz Integrada ISO-NIST-CIS (.CSV compatible con Excel)',
+          })}
 
           <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[440px]">
             <table class="w-full text-left border-collapse text-xs">
@@ -1309,57 +1300,20 @@
       (q) => answers[q.id] !== undefined
     ).length;
     const passed =
-      state.mod4QuizScore !== null && state.mod4QuizScore >= comp.passingScore;
-
-    const resultBanner =
-      state.mod4QuizSubmitted && state.mod4QuizScore !== null
-        ? `
-      <div class="rounded-xl border p-4 flex items-center gap-3 ${
-        passed
-          ? 'bg-emerald-950/45 border-emerald-500/50 text-emerald-100'
-          : 'bg-rose-950/40 border-rose-500/50 text-rose-100'
-      }">
-        <i data-lucide="trophy" class="w-7 h-7 ${
-          passed ? 'text-emerald-400' : 'text-rose-400'
-        } shrink-0"></i>
-        <div>
-          <div class="text-base font-extrabold">
-            Calificación Obtenida: ${state.mod4QuizScore}% (Mínimo: ${
-            comp.passingScore
-          }%)
-          </div>
-          <p class="text-xs sm:text-sm opacity-90">
-            ${
-              passed
-                ? 'Evaluación aprobada. El Proceso Comprueba del Módulo 4 quedó completado.'
-                : 'Aún no alcanzas el 70% requerido. Revisa el sustento técnico e inténtalo de nuevo.'
-            }
-          </p>
-        </div>
-      </div>
-    `
-        : '';
+      state.mod4QuizSubmitted &&
+      state.mod4QuizScore !== null &&
+      state.mod4QuizScore >= comp.passingScore;
 
     const questionsHtml = questions
       .map((q) => {
         const chosen = answers[q.id];
-        const isCorrect = chosen === q.correctIndex;
 
         const optsHtml = q.options
           .map((opt, idx) => {
             const isChosen = chosen === idx;
-            let cls =
-              'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600';
-            if (state.mod4QuizSubmitted) {
-              if (idx === q.correctIndex) {
-                cls =
-                  'bg-emerald-950/50 border-emerald-500 text-emerald-200 font-semibold';
-              } else if (isChosen) {
-                cls = 'bg-rose-950/50 border-rose-500 text-rose-200';
-              }
-            } else if (isChosen) {
-              cls = 'bg-violet-500/20 border-violet-400 text-white font-semibold';
-            }
+            const cls = isChosen
+              ? 'bg-violet-500/20 border-violet-400 text-white font-semibold'
+              : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600';
 
             return `
               <button
@@ -1390,25 +1344,12 @@
               q.question
             )}</p>
             <div class="space-y-2">${optsHtml}</div>
-            ${
-              state.mod4QuizSubmitted
-                ? `
-              <div class="p-3 rounded-lg border text-xs sm:text-sm leading-relaxed ${
-                isCorrect
-                  ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-200'
-                  : 'bg-amber-950/35 border-amber-500/40 text-amber-200'
-              }">
-                <strong>Sustento Técnico: </strong>${escapeHtml(q.explanation)}
-              </div>
-            `
-                : ''
-            }
           </div>
         `;
       })
       .join('');
 
-    return `
+    const innerHtml = `
       <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
@@ -1419,49 +1360,57 @@
               comp.subtitle
             )}</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200">
-              Respondidas: ${totalAnswered}/${questions.length}
-            </span>
-            ${
-              state.mod4QuizSubmitted
-                ? `
-              <button
-                type="button"
-                data-action="reset-mod4-quiz"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                Reintentar
-              </button>
-            `
-                : ''
-            }
-          </div>
+          <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 shrink-0">
+            Respondidas: ${totalAnswered}/${questions.length}
+          </span>
         </div>
 
-        ${resultBanner}
-        <div class="space-y-4">${questionsHtml}</div>
-
         ${
-          !state.mod4QuizSubmitted
+          passed
             ? `
-          <div class="flex justify-end pt-2">
-            <button
-              type="button"
-              ${totalAnswered < questions.length ? 'disabled' : ''}
-              data-action="submit-mod4-quiz"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-slate-950 text-sm font-extrabold cursor-pointer"
-            >
-              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-              Enviar Evaluación (${totalAnswered}/${questions.length})
-            </button>
+          <div class="rounded-xl border border-emerald-500/50 bg-emerald-950/45 text-emerald-100 p-5 flex items-center gap-3">
+            <i data-lucide="award" class="w-7 h-7 shrink-0 text-emerald-400"></i>
+            <div>
+              <div class="text-base font-extrabold">
+                Calificación Obtenida: ${state.mod4QuizScore}% (Aprobado)
+              </div>
+              <p class="text-xs sm:text-sm opacity-90">
+                Evaluación aprobada en evaluación ciega. Ya puedes continuar al Proceso Recuerda desde la barra inferior.
+              </p>
+            </div>
           </div>
         `
-            : ''
+            : `
+          <div class="space-y-4">${questionsHtml}</div>
+
+          ${
+            !state.mod4QuizSubmitted
+              ? `
+            <div class="flex justify-end pt-2">
+              <button
+                type="button"
+                ${totalAnswered < questions.length ? 'disabled' : ''}
+                data-action="submit-mod4-quiz"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-500 hover:bg-violet-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-sm font-extrabold cursor-pointer"
+              >
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                Registrar y Finalizar Evaluación (${totalAnswered}/${questions.length})
+              </button>
+            </div>
+          `
+              : ''
+          }
+        `
         }
       </div>
     `;
+    return window.LMS_CAMPUS_VIEWS.renderExamSecurityWrapper(
+      'mod4-comprueba',
+      'Cuestionario Formativo — Módulo 4 (Integración y Mapeo)',
+      state.mod4QuizSubmitted,
+      state,
+      innerHtml
+    );
   }
 
   // --------------------------------------------------------------------------
@@ -1473,24 +1422,38 @@
       state.mod4SelectedRecuerdaPillarId || rec.pillars[0].id;
     const activePillar =
       rec.pillars.find((p) => p.id === selectedId) || rec.pillars[0];
+    const revRecuerda =
+      (state.reviewedRecuerdaPillars && state.reviewedRecuerdaPillars['module-4']) || {};
+    const reviewedCount = rec.pillars.filter((p) => Boolean(revRecuerda[p.id])).length;
 
     const pillarTabsHtml = rec.pillars
       .map((p) => {
         const isSel = p.id === activePillar.id;
+        const isReviewed = Boolean(revRecuerda[p.id]);
         return `
           <button
             type="button"
             data-action="select-mod4-recuerda-pillar"
+            data-module-id="module-4"
             data-pillar-id="${p.id}"
             class="text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
               isSel
                 ? 'bg-violet-500/20 border-violet-500 text-white'
+                : isReviewed
+                ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-100'
                 : 'bg-slate-950/75 border-slate-800 text-slate-300 hover:border-slate-700'
             }"
           >
-            <span class="text-[11px] font-bold text-violet-400">${escapeHtml(
-              p.badge
-            )}</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-violet-400">${escapeHtml(
+                p.badge
+              )}</span>
+              ${
+                isReviewed
+                  ? '<span class="text-[10px] font-extrabold text-emerald-400">✓ Revisado</span>'
+                  : ''
+              }
+            </div>
             <div class="text-xs font-bold mt-1 line-clamp-2">${escapeHtml(
               p.title
             )}</div>
@@ -1510,27 +1473,6 @@
       )
       .join('');
 
-    const bannerHtml = state.module4CompletedBanner
-      ? `
-      <div class="p-4 rounded-xl bg-emerald-950/45 border border-emerald-500/50 text-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <i data-lucide="trophy" class="w-6 h-6 text-emerald-400 shrink-0"></i>
-          <div>
-            <div class="text-sm font-extrabold">¡Módulo 4 Completado al 100%!</div>
-            <p class="text-xs opacity-90">Tu progreso integrador ha quedado guardado en localStorage. La sección Evaluación Final y Cierre queda habilitada para consulta.</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          data-action="open-certificate-modal"
-          class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
-        >
-          Ver Certificado / Requisitos
-        </button>
-      </div>
-    `
-      : '';
-
     return `
       <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1542,17 +1484,10 @@
               rec.subtitle
             )}</p>
           </div>
-          <button
-            type="button"
-            data-action="complete-all-module-4"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
-          >
-            <i data-lucide="trophy" class="w-4 h-4"></i>
-            Completar Módulo 4 (8/8 Procesos)
-          </button>
+          <span class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 shrink-0">
+            Tarjetas resumen revisadas: ${reviewedCount} de ${rec.pillars.length}
+          </span>
         </div>
-
-        ${bannerHtml}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           ${pillarTabsHtml}
@@ -1682,26 +1617,6 @@
               </h1>
               <p class="text-sm text-slate-300">${escapeHtml(meta.subtitle)}</p>
             </div>
-
-            <button
-              type="button"
-              data-action="toggle-mod4-process-completed"
-              data-process-id="${processId}"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border cursor-pointer ${
-                isCompleted
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                  : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
-              }"
-            >
-              <i data-lucide="${
-                isCompleted ? 'check-circle-2' : 'circle'
-              }" class="w-4 h-4 ${
-      isCompleted ? 'text-emerald-400' : 'text-slate-400'
-    }"></i>
-              <span>${
-                isCompleted ? 'Proceso Completado' : 'Marcar como Completado'
-              }</span>
-            </button>
           </div>
 
           <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -1711,59 +1626,28 @@
 
         ${bodyHtml}
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800">
-          ${
-            prevId
-              ? `
-            <button
-              type="button"
-              data-action="select-mod4-process"
-              data-process-id="${prevId}"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 text-sm font-semibold cursor-pointer"
-            >
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              Proceso Anterior
-            </button>
-          `
-              : `
-            <button
-              type="button"
-              data-action="select-mod3-process"
-              data-process-id="recuerda"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-semibold cursor-pointer"
-            >
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              Volver al Módulo 3
-            </button>
-          `
-          }
-
-          ${
-            nextId
-              ? `
-            <button
-              type="button"
-              data-action="complete-and-next-mod4-process"
-              data-current-process="${processId}"
-              data-next-process="${nextId}"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 text-sm font-extrabold cursor-pointer"
-            >
-              Completar y Siguiente Proceso
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-          `
-              : `
-            <button
-              type="button"
-              data-action="complete-all-module-4"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold cursor-pointer"
-            >
-              <i data-lucide="trophy" class="w-4 h-4"></i>
-              Completar Módulo 4
-            </button>
-          `
-          }
-        </div>
+        ${(() => {
+          const touch = window.LMS_STORAGE.computeProcessTouchableProgress(
+            'module-4',
+            processId,
+            state
+          );
+          return window.LMS_CAMPUS_VIEWS.renderProcessBottomBar({
+            completedCount: touch.completed,
+            totalCount: touch.total,
+            counterLabel: touch.counterLabel,
+            prevLabel: prevId ? 'Proceso Anterior' : 'Volver al Módulo 3',
+            prevActionAttr: prevId
+              ? `data-action="select-mod4-process" data-process-id="${prevId}"`
+              : 'data-action="select-mod3-process" data-process-id="recuerda"',
+            nextLabel: nextId
+              ? 'Continuar al siguiente proceso'
+              : 'Ir a Evaluación Final',
+            nextActionAttr: nextId
+              ? `data-action="complete-and-next-mod4-process" data-module-id="module-4" data-current-process="${processId}" data-next-process="${nextId}"`
+              : `data-action="complete-all-module-4"`,
+          });
+        })()}
       </div>
     `;
   }

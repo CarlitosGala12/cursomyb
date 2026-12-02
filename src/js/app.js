@@ -9,7 +9,99 @@
 (function () {
   let isCertificateModalOpen = false;
   let isMobileSidebarOpen = false;
+  let isTransitioningFullscreen = false;
+  let lastExamStrikeAt = 0;
   window.LMS_YT_EDITORS_OPEN = window.LMS_YT_EDITORS_OPEN || {};
+
+  function exitFullscreenCleanly() {
+    isTransitioningFullscreen = true;
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (err) {
+      // ignore
+    }
+    setTimeout(() => {
+      isTransitioningFullscreen = false;
+    }, 300);
+  }
+
+  function getActiveExamMeta(state) {
+    const v = state && state.activeView;
+    if (!v) return null;
+    if (v.type === 'final-exam' && !state.finalExamSubmitted) {
+      return {
+        examKey: 'final-exam',
+        examTitle: 'Evaluación Final Certificable (20 Preguntas)',
+      };
+    }
+    if (v.type === 'module-1' && v.processId === 'comprueba' && !state.quizSubmitted) {
+      return {
+        examKey: 'mod1-comprueba',
+        examTitle: 'Cuestionario Formativo — Módulo 1 (ISO 27001/27002)',
+      };
+    }
+    if (
+      v.type === 'module-2' &&
+      v.processId === 'comprueba' &&
+      !state.mod2QuizSubmitted
+    ) {
+      return {
+        examKey: 'mod2-comprueba',
+        examTitle: 'Cuestionario Formativo — Módulo 2 (NIST CSF 2.0)',
+      };
+    }
+    if (
+      v.type === 'module-3' &&
+      v.processId === 'comprueba' &&
+      !state.mod3QuizSubmitted
+    ) {
+      return {
+        examKey: 'mod3-comprueba',
+        examTitle: 'Cuestionario Formativo — Módulo 3 (CIS Controls v8.1)',
+      };
+    }
+    if (
+      v.type === 'module-4' &&
+      v.processId === 'comprueba' &&
+      !state.mod4QuizSubmitted
+    ) {
+      return {
+        examKey: 'mod4-comprueba',
+        examTitle: 'Cuestionario Formativo — Módulo 4 (Integración y Mapeo)',
+      };
+    }
+    return null;
+  }
+
+  function submitExamByKey(examKey) {
+    const st = window.LMS_STORAGE.getState();
+    const d = window.LMS_DATA;
+    const scoreOf = (qs, ans) => {
+      let c = 0;
+      qs.forEach((q) => {
+        if (ans[q.id] === q.correctIndex) c += 1;
+      });
+      return qs.length > 0 ? Math.round((c / qs.length) * 100) : 0;
+    };
+    if (examKey === 'mod1-comprueba') {
+      const s = scoreOf(d.MODULE_1_DATA.comprueba.questions, st.quizAnswers);
+      window.LMS_STORAGE.submitQuiz(s, s >= (d.MODULE_1_DATA.comprueba.passingScore || 70));
+    } else if (examKey === 'mod2-comprueba') {
+      const s = scoreOf(d.MODULE_2_DATA.comprueba.questions, st.mod2QuizAnswers);
+      window.LMS_STORAGE.submitMod2Quiz(s, s >= (d.MODULE_2_DATA.comprueba.passingScore || 70));
+    } else if (examKey === 'mod3-comprueba') {
+      const s = scoreOf(d.MODULE_3_DATA.comprueba.questions, st.mod3QuizAnswers);
+      window.LMS_STORAGE.submitMod3Quiz(s, s >= (d.MODULE_3_DATA.comprueba.passingScore || 70));
+    } else if (examKey === 'mod4-comprueba') {
+      const s = scoreOf(d.MODULE_4_DATA.comprueba.questions, st.mod4QuizAnswers);
+      window.LMS_STORAGE.submitMod4Quiz(s, s >= (d.MODULE_4_DATA.comprueba.passingScore || 70));
+    } else if (examKey === 'final-exam') {
+      const s = scoreOf(d.FINAL_EXAM_DATA.questions, st.finalExamAnswers);
+      window.LMS_STORAGE.submitFinalExam(s, s >= (d.FINAL_EXAM_DATA.passingScore || 70));
+    }
+  }
 
   let uiState = {
     authTab: 'register',
@@ -361,61 +453,51 @@
     }
 
     const headerEl = document.getElementById('lms-header');
-    const sidebarDesktopEl = document.getElementById('lms-sidebar-desktop');
-    const sidebarMobileEl = document.getElementById('lms-sidebar-mobile-content');
-    const mobileDrawerWrapper = document.getElementById('lms-mobile-drawer');
+    const globalProgressEl = document.getElementById('lms-global-progress');
     const mainEl = document.getElementById('lms-main-content');
     const modalContainerEl = document.getElementById('lms-certificate-modal');
+    const warningModalEl = document.getElementById('lms-exam-warning-modal');
 
     if (headerEl) {
       headerEl.innerHTML = window.LMS_COMPONENTS.renderHeader(state, metrics);
     }
 
-    const sidebarMarkup = window.LMS_COMPONENTS.renderSidebar(state, metrics);
-    if (sidebarDesktopEl) {
-      if (state.desktopSidebarCollapsed) {
-        sidebarDesktopEl.className =
-          'no-print hidden lg:block w-0 overflow-hidden shrink-0 transition-all duration-300';
-      } else {
-        sidebarDesktopEl.className =
-          'no-print hidden lg:block w-80 xl:w-[340px] shrink-0 sticky top-20 h-[calc(100vh-5rem)] transition-all duration-300';
+    if (state.isCourseInvalidated && window.LMS_CAMPUS_VIEWS) {
+      if (globalProgressEl) {
+        globalProgressEl.innerHTML = '';
       }
-      sidebarDesktopEl.innerHTML = sidebarMarkup;
-    }
-    if (sidebarMobileEl) {
-      sidebarMobileEl.innerHTML = sidebarMarkup;
+      if (mainEl) {
+        mainEl.innerHTML =
+          window.LMS_CAMPUS_VIEWS.renderCourseInvalidatedScreen(state);
+      }
+      if (warningModalEl) {
+        warningModalEl.classList.add('hidden');
+        warningModalEl.classList.remove('flex');
+        warningModalEl.innerHTML = '';
+      }
+      if (modalContainerEl) {
+        modalContainerEl.classList.add('hidden');
+        modalContainerEl.classList.remove('flex');
+        modalContainerEl.innerHTML = '';
+      }
+      refreshIcons();
+      return;
     }
 
-    if (mobileDrawerWrapper) {
-      if (isMobileSidebarOpen) {
-        mobileDrawerWrapper.classList.remove('hidden');
-        mobileDrawerWrapper.classList.add('flex');
-      } else {
-        mobileDrawerWrapper.classList.add('hidden');
-        mobileDrawerWrapper.classList.remove('flex');
-      }
+    if (globalProgressEl && window.LMS_CAMPUS_VIEWS) {
+      globalProgressEl.innerHTML = window.LMS_CAMPUS_VIEWS.renderGlobalProgressBar(
+        state,
+        metrics
+      );
     }
 
     if (mainEl) {
-      const showTemarioBar = state.desktopSidebarCollapsed
-        ? `
-          <div class="no-print mb-4 hidden lg:flex">
-            <button
-              type="button"
-              data-action="expand-desktop-sidebar"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#FDF2F0] border border-slate-200 hover:border-[#C13B2A]/40 text-xs font-bold text-[#1E293B] hover:text-[#C13B2A] shadow-sm transition-colors cursor-pointer"
-            >
-              <span>Mostrar temario</span>
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `
-        : '';
-
       if (state.activeView.type === 'dashboard' && window.LMS_CAMPUS_VIEWS) {
         mainEl.innerHTML =
-          showTemarioBar +
           window.LMS_CAMPUS_VIEWS.renderDashboardView(state, metrics, uiState);
+      } else if (state.activeView.type === 'ruta' && window.LMS_CAMPUS_VIEWS) {
+        mainEl.innerHTML =
+          window.LMS_CAMPUS_VIEWS.renderRutaView(state, metrics);
       } else {
         let innerHtml = '';
         if (state.activeView.type === 'section-0') {
@@ -434,7 +516,10 @@
         } else if (state.activeView.type === 'final-exam') {
           innerHtml = window.LMS_CLOSURE_COMPONENTS.renderFinalExamView(state);
         } else if (state.activeView.type === 'closure') {
-          innerHtml = window.LMS_CLOSURE_COMPONENTS.renderClosureView(state);
+          innerHtml = window.LMS_CLOSURE_COMPONENTS.renderClosureView(
+            state,
+            uiState
+          );
         } else {
           innerHtml = window.LMS_COMPONENTS.renderModuleOneProcess(state);
         }
@@ -442,14 +527,37 @@
         if (window.LMS_CAMPUS_VIEWS) {
           const stepInfo = window.LMS_CAMPUS_VIEWS.buildFlatStepInfo(state);
           mainEl.innerHTML =
-            showTemarioBar +
-            window.LMS_CAMPUS_VIEWS.renderActiveClassHeader(stepInfo) +
+            window.LMS_CAMPUS_VIEWS.renderActiveClassHeader(stepInfo, state) +
             `<div class="campus-theme-surface">${innerHtml}</div>` +
-            window.LMS_CAMPUS_VIEWS.renderFloatingBottomNav(stepInfo);
+            window.LMS_CAMPUS_VIEWS.renderFloatingBottomNav(stepInfo, state) +
+            (window.LMS_CAMPUS_VIEWS.renderLessonCompletedModal
+              ? window.LMS_CAMPUS_VIEWS.renderLessonCompletedModal(
+                  state.lessonCompletionNotice
+                )
+              : '') +
+            (window.LMS_CAMPUS_VIEWS.renderModuleExamResultModal
+              ? window.LMS_CAMPUS_VIEWS.renderModuleExamResultModal(
+                  state.moduleExamResultNotice,
+                  state.moduleResetNotice
+                )
+              : '');
         } else {
-          mainEl.innerHTML =
-            showTemarioBar + `<div class="campus-theme-surface">${innerHtml}</div>`;
+          mainEl.innerHTML = `<div class="campus-theme-surface">${innerHtml}</div>`;
         }
+      }
+    }
+
+    if (warningModalEl) {
+      if (state.lastAnnulledNotice && window.LMS_CAMPUS_VIEWS) {
+        warningModalEl.classList.remove('hidden');
+        warningModalEl.classList.add('flex');
+        warningModalEl.innerHTML = window.LMS_CAMPUS_VIEWS.renderExamWarningModal(
+          state.lastAnnulledNotice
+        );
+      } else {
+        warningModalEl.classList.add('hidden');
+        warningModalEl.classList.remove('flex');
+        warningModalEl.innerHTML = '';
       }
     }
 
@@ -459,7 +567,8 @@
         modalContainerEl.classList.add('flex');
         modalContainerEl.innerHTML = window.LMS_COMPONENTS.renderCertificateModal(
           state,
-          metrics
+          metrics,
+          uiState
         );
       } else {
         modalContainerEl.classList.add('hidden');
@@ -582,6 +691,250 @@
 
         case 'toggle-all-sidebar-modules':
           window.LMS_STORAGE.toggleAllSidebarModules();
+          break;
+
+        case 'go-aula-virtual':
+          if (
+            window.LMS_STORAGE.getState().activeView.type === 'closure' ||
+            window.LMS_STORAGE.getState().activeView.type === 'ruta'
+          ) {
+            window.LMS_STORAGE.setActiveView({ type: 'dashboard' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          break;
+
+        case 'select-ruta':
+          window.LMS_STORAGE.setActiveView({ type: 'ruta' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          break;
+
+        case 'toggle-ruta-stage': {
+          const stNum = Number(actionBtn.getAttribute('data-stage-num'));
+          window.LMS_RUTA_EXPANDED_STAGE =
+            window.LMS_RUTA_EXPANDED_STAGE === stNum ? null : stNum;
+          renderApp();
+          break;
+        }
+
+        case 'touch-diagram-node': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const lesId = actionBtn.getAttribute('data-lesson-id');
+          const nId = actionBtn.getAttribute('data-node-id');
+          if (mId && nId) {
+            window.LMS_ACTIVE_DIAGRAM_NODE = window.LMS_ACTIVE_DIAGRAM_NODE || {};
+            window.LMS_ACTIVE_DIAGRAM_NODE[mId] = nId;
+            if (lesId && window.LMS_STORAGE.touchAprendeLessonItem) {
+              window.LMS_STORAGE.touchAprendeLessonItem(mId, lesId, 'diagram', nId);
+            } else {
+              window.LMS_STORAGE.markDiagramNodeRevealed(nId);
+              renderApp();
+            }
+          }
+          break;
+        }
+
+        case 'reveal-concept-card': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const lesId = actionBtn.getAttribute('data-lesson-id');
+          const cKey = actionBtn.getAttribute('data-concept-key');
+          if (cKey) {
+            if (mId && lesId && window.LMS_STORAGE.touchAprendeLessonItem) {
+              window.LMS_STORAGE.touchAprendeLessonItem(mId, lesId, 'concept', cKey);
+            } else {
+              window.LMS_STORAGE.markConceptRevealed(cKey);
+            }
+          }
+          break;
+        }
+
+        case 'complete-aprende-phase': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          if (mId === 'module-1') window.LMS_STORAGE.toggleProcessCompleted('aprende', true);
+          else if (mId === 'module-2') window.LMS_STORAGE.toggleMod2ProcessCompleted('aprende', true);
+          else if (mId === 'module-3') window.LMS_STORAGE.toggleMod3ProcessCompleted('aprende', true);
+          else if (mId === 'module-4') window.LMS_STORAGE.toggleMod4ProcessCompleted('aprende', true);
+          break;
+        }
+
+        case 'select-aprende-lesson-pill': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const lesId = actionBtn.getAttribute('data-lesson-id');
+          if (mId && lesId) {
+            window.LMS_STORAGE.setActiveView({
+              type: mId,
+              processId: 'aprende',
+              lessonId: lesId,
+            });
+          }
+          break;
+        }
+
+        case 'unlock-lesson-conclusion': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const lesId = actionBtn.getAttribute('data-lesson-id');
+          if (!mId || !lesId) break;
+          if (window.LMS_STORAGE.touchAprendeLessonItem) {
+            window.LMS_STORAGE.touchAprendeLessonItem(mId, lesId, 'conclusion', lesId);
+          }
+          break;
+        }
+
+        case 'modal-go-next-lesson': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const nextLesId = actionBtn.getAttribute('data-next-lesson-id');
+          window.LMS_STORAGE.dismissLessonCompletionNotice();
+          if (mId) {
+            if (nextLesId) {
+              window.LMS_STORAGE.setActiveView({
+                type: mId,
+                processId: 'aprende',
+                lessonId: nextLesId,
+              });
+            } else {
+              window.LMS_STORAGE.setActiveView({
+                type: mId,
+                processId: 'observa',
+              });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          break;
+        }
+
+        case 'dismiss-lesson-modal': {
+          window.LMS_STORAGE.dismissLessonCompletionNotice();
+          break;
+        }
+
+        case 'answer-video-quiz': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const qId = actionBtn.getAttribute('data-question-id');
+          const optIdx = Number(actionBtn.getAttribute('data-option-index'));
+          if (mId && qId && !Number.isNaN(optIdx)) {
+            window.LMS_STORAGE.answerVideoQuizQuestion(mId, qId, optIdx);
+          }
+          break;
+        }
+
+        case 'mark-explored-link': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const resId = actionBtn.getAttribute('data-resource-id');
+          if (mId && resId) {
+            window.LMS_STORAGE.markExploredLink(mId, resId);
+          }
+          break;
+        }
+
+        case 'modal-exam-continue-recuerda': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          window.LMS_STORAGE.dismissModuleExamResultNotice();
+          if (mId) {
+            window.LMS_STORAGE.setActiveView({
+              type: mId,
+              processId: 'recuerda',
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          break;
+        }
+
+        case 'modal-exam-go-aplica': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          if (mId) {
+            window.LMS_STORAGE.retryModuleExam(mId);
+            window.LMS_STORAGE.setActiveView({
+              type: mId,
+              processId: 'aplica',
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          break;
+        }
+
+        case 'modal-exam-retry': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          if (mId) {
+            window.LMS_STORAGE.retryModuleExam(mId);
+          }
+          break;
+        }
+
+        case 'confirm-module-reset': {
+          window.LMS_STORAGE.dismissModuleResetNotice(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          break;
+        }
+
+        case 'continue-after-lesson': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          const nextLesId = actionBtn.getAttribute('data-next-lesson-id');
+          if (!mId) break;
+          if (nextLesId) {
+            window.LMS_STORAGE.setActiveView({
+              type: mId,
+              processId: 'aprende',
+              lessonId: nextLesId,
+            });
+          } else {
+            if (mId === 'module-1') window.LMS_STORAGE.toggleProcessCompleted('aprende', true);
+            else if (mId === 'module-2') window.LMS_STORAGE.toggleMod2ProcessCompleted('aprende', true);
+            else if (mId === 'module-3') window.LMS_STORAGE.toggleMod3ProcessCompleted('aprende', true);
+            else if (mId === 'module-4') window.LMS_STORAGE.toggleMod4ProcessCompleted('aprende', true);
+            window.LMS_STORAGE.setActiveView({
+              type: mId,
+              processId: 'observa',
+            });
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          break;
+        }
+
+        case 'activate-exam-fullscreen': {
+          const examKey = actionBtn.getAttribute('data-exam-key');
+          if (!examKey) break;
+          isTransitioningFullscreen = true;
+          const finishFullscreenUnlock = () => {
+            setTimeout(() => {
+              isTransitioningFullscreen = false;
+              if (document.fullscreenElement) {
+                window.LMS_STORAGE.startProtectedExamAttempt(examKey);
+              }
+            }, 120);
+          };
+          try {
+            if (document.fullscreenElement) {
+              isTransitioningFullscreen = false;
+              window.LMS_STORAGE.startProtectedExamAttempt(examKey);
+            } else if (
+              document.documentElement &&
+              document.documentElement.requestFullscreen
+            ) {
+              Promise.resolve(document.documentElement.requestFullscreen())
+                .then(finishFullscreenUnlock)
+                .catch(() => {
+                  isTransitioningFullscreen = false;
+                });
+            } else {
+              isTransitioningFullscreen = false;
+            }
+          } catch (err) {
+            isTransitioningFullscreen = false;
+          }
+          break;
+        }
+
+        case 'acknowledge-annulment':
+          window.LMS_STORAGE.acknowledgeAnnulmentAndRetry();
+          break;
+
+        case 'instructor-reset-attempts':
+          if (
+            window.confirm(
+              '¿Confirmas restablecer todos los intentos anulados e invalidación de curso? (Uso exclusivo Instructor)'
+            )
+          ) {
+            window.LMS_STORAGE.resetInstructorAttempts();
+          }
           break;
 
         case 'select-dashboard':
@@ -876,6 +1229,7 @@
           const passed =
             score >= (window.LMS_DATA.MODULE_1_DATA.comprueba.passingScore || 70);
           window.LMS_STORAGE.submitQuiz(score, passed);
+          exitFullscreenCleanly();
           break;
         }
 
@@ -886,11 +1240,17 @@
         case 'select-recuerda-pillar': {
           const pillarId = actionBtn.getAttribute('data-pillar-id');
           window.LMS_STORAGE.setRecuerdaPillar(pillarId);
+          window.LMS_STORAGE.markRecuerdaPillarReviewed('module-1', pillarId);
           break;
         }
 
         case 'complete-all-module-1':
           window.LMS_STORAGE.completeAllModule1();
+          window.LMS_STORAGE.setActiveView({
+            type: 'module-2',
+            processId: 'inicia',
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           break;
 
         // --- ACCIONES MÓDULO 2 (NIST CSF 2.0) ---
@@ -1049,6 +1409,7 @@
           const passed =
             score >= (window.LMS_DATA.MODULE_2_DATA.comprueba.passingScore || 70);
           window.LMS_STORAGE.submitMod2Quiz(score, passed);
+          exitFullscreenCleanly();
           break;
         }
 
@@ -1059,11 +1420,17 @@
         case 'select-mod2-recuerda-pillar': {
           const pId = actionBtn.getAttribute('data-pillar-id');
           window.LMS_STORAGE.setMod2RecuerdaPillar(pId);
+          window.LMS_STORAGE.markRecuerdaPillarReviewed('module-2', pId);
           break;
         }
 
         case 'complete-all-module-2':
           window.LMS_STORAGE.completeAllModule2();
+          window.LMS_STORAGE.setActiveView({
+            type: 'module-3',
+            processId: 'inicia',
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           break;
 
         // --- ACCIONES MÓDULO 3 (CIS CONTROLS v8.1) ---
@@ -1220,6 +1587,7 @@
           const passed =
             score >= (window.LMS_DATA.MODULE_3_DATA.comprueba.passingScore || 70);
           window.LMS_STORAGE.submitMod3Quiz(score, passed);
+          exitFullscreenCleanly();
           break;
         }
 
@@ -1230,11 +1598,17 @@
         case 'select-mod3-recuerda-pillar': {
           const pId = actionBtn.getAttribute('data-pillar-id');
           window.LMS_STORAGE.setMod3RecuerdaPillar(pId);
+          window.LMS_STORAGE.markRecuerdaPillarReviewed('module-3', pId);
           break;
         }
 
         case 'complete-all-module-3':
           window.LMS_STORAGE.completeAllModule3();
+          window.LMS_STORAGE.setActiveView({
+            type: 'module-4',
+            processId: 'inicia',
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           break;
 
         // --- NAVEGACIÓN Y ACCIONES MÓDULO 4 ---
@@ -1377,6 +1751,7 @@
           const passed =
             score >= window.LMS_DATA.MODULE_4_DATA.comprueba.passingScore;
           window.LMS_STORAGE.submitMod4Quiz(score, passed);
+          exitFullscreenCleanly();
           break;
         }
 
@@ -1387,11 +1762,14 @@
         case 'select-mod4-recuerda-pillar': {
           const pId = actionBtn.getAttribute('data-pillar-id');
           window.LMS_STORAGE.setMod4RecuerdaPillar(pId);
+          window.LMS_STORAGE.markRecuerdaPillarReviewed('module-4', pId);
           break;
         }
 
         case 'complete-all-module-4':
           window.LMS_STORAGE.completeAllModule4();
+          window.LMS_STORAGE.setActiveView({ type: 'final-exam' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           break;
 
         // --- EVALUACIÓN FINAL Y CIERRE (SECCIONES VII Y VIII) ---
@@ -1421,6 +1799,7 @@
           const passed =
             score >= window.LMS_DATA.FINAL_EXAM_DATA.passingScore;
           window.LMS_STORAGE.submitFinalExam(score, passed);
+          exitFullscreenCleanly();
           break;
         }
 
@@ -1455,16 +1834,43 @@
           window.LMS_STORAGE.submitSatisfactionSurvey();
           break;
 
-        case 'toggle-closure-instructor-preview':
-          window.LMS_STORAGE.toggleClosureInstructorPreview();
-          break;
-
         case 'print-closure-diploma':
           window.LMS_STORAGE.markClosureCompleted();
           window.print();
           break;
 
+        case 'select-closure-mod-cert': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          uiState.closureSelectedModCertId = mId;
+          renderApp();
+          break;
+        }
+
         // --- MODAL DE CERTIFICADO ---
+        case 'select-cert-modal-tab': {
+          const tab = actionBtn.getAttribute('data-tab') || 'modules';
+          uiState.certModalTab = tab;
+          renderApp();
+          break;
+        }
+
+        case 'select-cert-modal-module': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          uiState.certModalSelectedModId = mId;
+          renderApp();
+          break;
+        }
+
+        case 'go-to-module-from-cert': {
+          const mId = actionBtn.getAttribute('data-module-id');
+          isCertificateModalOpen = false;
+          if (mId) {
+            window.LMS_STORAGE.setActiveView({ type: mId, processId: 'inicia' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          break;
+        }
+
         case 'open-certificate-modal':
           isCertificateModalOpen = true;
           renderApp();
@@ -1643,6 +2049,51 @@
           renderApp();
         }
       }
+    });
+
+    function handleExamLeaveStrike(reason) {
+      if (isTransitioningFullscreen) return;
+      const st = window.LMS_STORAGE.getState();
+      if (!st.isRegistered || !st.activeExamId || st.isCourseInvalidated) return;
+      const now = Date.now();
+      if (now - lastExamStrikeAt < 400) return;
+      lastExamStrikeAt = now;
+
+      const meta = getActiveExamMeta(st);
+      const examTitle = meta ? meta.examTitle : st.activeExamId;
+      exitFullscreenCleanly();
+      window.LMS_STORAGE.annulExamAttempt(st.activeExamId, examTitle, reason);
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      const st = window.LMS_STORAGE.getState();
+      if (st.isRegistered && st.activeExamId && !st.isCourseInvalidated) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        handleExamLeaveStrike(
+          'Cambio de pestaña o minimización de ventana (visibilitychange)'
+        );
+      }
+    });
+
+    window.addEventListener('blur', function () {
+      handleExamLeaveStrike(
+        'Pérdida de foco de la ventana de evaluación (window.blur)'
+      );
+    });
+
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement) {
+        handleExamLeaveStrike(
+          'Salida manual del modo pantalla completa (fullscreenchange / Esc)'
+        );
+      }
+      renderApp();
     });
   }
 

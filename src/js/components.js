@@ -20,111 +20,148 @@
   // ==========================================================================
   // 1. HEADER SUPERIOR FIJO (ESTILO UDEMY + CAMPUS GRUPO ROMERO)
   // ==========================================================================
-  function renderHeader(state, metrics) {
-    const isCompleted =
-      metrics.progressPercentage === 100 &&
-      (state.quizScore === null || state.quizScore >= 70);
+  function renderHeader(state) {
+    const cv = window.LMS_CAMPUS_VIEWS;
+    const examLocked = cv && cv.isExamActive ? cv.isExamActive(state) : false;
+    const activeType = state.activeView && state.activeView.type;
+    const tab =
+      activeType === 'ruta'
+        ? 'ruta'
+        : activeType === 'closure'
+        ? 'certificado'
+        : 'aula';
 
     return `
-      <div class="max-w-[1640px] mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-3 sm:gap-4">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-20 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            id="btn-toggle-mobile-sidebar"
-            class="lg:hidden p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
-            aria-label="Alternar temario"
-          >
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-
-          <button
-            type="button"
-            data-action="select-dashboard"
-            class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#C13B2A] text-white shadow-sm shrink-0 hover:bg-[#A63122] transition-colors cursor-pointer"
-            title="Ir al Panel del participante"
+            ${examLocked ? 'disabled' : 'data-action="select-dashboard"'}
+            class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#C13B2A] text-white shadow-sm shrink-0 hover:bg-[#A63122] disabled:opacity-70 transition-colors cursor-pointer"
+            title="Ir al Aula Virtual"
           >
             <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
           </button>
 
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-[#FDF2F0] text-[#C13B2A] border border-[#F5CFC9]">
+              <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#FDF2F0] text-[#C13B2A] border border-[#C13B2A]/20">
                 G4-CIBER-2026
               </span>
-              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <i data-lucide="clock" class="w-3 h-3"></i>
-                100% Asíncrono
-              </span>
-              <span class="hidden xl:inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                <i data-lucide="layers" class="w-3 h-3"></i>
-                ISO 27001/27002:2022 • NIST CSF 2.0 • CIS v8.1
-              </span>
+              ${
+                state.accessId
+                  ? `<button
+                      type="button"
+                      data-action="copy-active-id"
+                      title="Haz clic para copiar tu ID de acceso sin contraseña"
+                      class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF8F6] text-[#475569] border border-slate-200 hover:border-[#C13B2A]/40 cursor-pointer"
+                    >
+                      <i data-lucide="key-round" class="w-3 h-3 text-[#C13B2A]"></i>
+                      <span>${escapeHtml(state.studentName)} • ${escapeHtml(
+                      state.accessId
+                    )}</span>
+                    </button>`
+                  : ''
+              }
             </div>
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate mt-0.5">
+            <h1 class="text-sm sm:text-base font-extrabold text-[#1E293B] truncate mt-0.5">
               Marcos y Buenas Prácticas de Ciberseguridad
             </h1>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
           ${
-            state.accessId
+            examLocked
+              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                  <span>Evaluación en curso</span>
+                </span>`
+              : ''
+          }
+
+          <nav class="flex items-center gap-1.5 bg-[#FAF8F6] p-1 rounded-full border border-slate-200/80">
+            ${
+              examLocked
+                ? `
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-400 cursor-not-allowed">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Aula Virtual</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-400 cursor-not-allowed">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Ruta y Calificaciones</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-400 cursor-not-allowed">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Certificado</span>
+                  </span>
+                `
+                : `
+                  <button
+                    type="button"
+                    data-action="go-aula-virtual"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      tab === 'aula'
+                        ? 'bg-[#C13B2A] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#1E293B] hover:bg-white'
+                    }"
+                  >
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    <span>Aula Virtual</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-action="select-ruta"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      tab === 'ruta'
+                        ? 'bg-[#C13B2A] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#1E293B] hover:bg-white'
+                    }"
+                  >
+                    <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                    <span>Ruta y Calificaciones</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-action="select-closure"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      tab === 'certificado'
+                        ? 'bg-[#C13B2A] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#1E293B] hover:bg-white'
+                    }"
+                  >
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                    <span>Certificado</span>
+                  </button>
+                `
+            }
+          </nav>
+
+          ${
+            !examLocked
               ? `<button
                   type="button"
-                  data-action="copy-active-id"
-                  title="Haz clic para copiar tu ID de acceso sin contraseña"
-                  class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF8F6] border border-slate-200 hover:border-[#C13B2A]/40 transition-colors cursor-pointer"
+                  data-action="open-certificate-modal"
+                  title="Vista rápida de credencial"
+                  class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#FDF2F0] border border-slate-200 text-xs font-bold text-[#1E293B] hover:text-[#C13B2A] transition-colors cursor-pointer"
                 >
-                  <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#C13B2A]"></i>
-                  <span class="text-[11px] text-slate-500 font-medium">ID:</span>
-                  <span class="text-xs font-mono font-bold text-slate-900">${escapeHtml(
-                    state.accessId
-                  )}</span>
+                  <i data-lucide="award" class="w-3.5 h-3.5 text-[#C13B2A]"></i>
+                  <span>Estado</span>
                 </button>`
               : ''
           }
 
-          <div class="hidden md:flex flex-col w-44 lg:w-52 bg-[#FAF8F6] border border-slate-200 rounded-xl px-3 py-1.5">
-            <div class="flex items-center justify-between text-[11px] mb-1">
-              <span class="text-slate-600 font-medium flex items-center gap-1">
-                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                Progreso (${metrics.completedUnits}/${metrics.totalTrackableUnits})
-              </span>
-              <span class="font-bold text-[#C13B2A]">${metrics.progressPercentage}%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-              <div
-                class="h-full bg-[#C13B2A] rounded-full transition-all duration-300"
-                style="width: ${metrics.progressPercentage}%"
-              ></div>
-            </div>
-          </div>
-
-          <div class="flex md:hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FDF2F0] border border-[#F5CFC9] text-xs font-bold text-[#C13B2A]">
-            <span>${metrics.progressPercentage}%</span>
-          </div>
-
           <button
             type="button"
-            data-action="open-certificate-modal"
-            class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-                : 'bg-[#C13B2A] hover:bg-[#A63122] text-white shadow-sm'
-            }"
-          >
-            <i data-lucide="award" class="w-4 h-4 text-white"></i>
-            <span class="hidden sm:inline">Certificado</span>
-          </button>
-
-          <button
-            type="button"
-            data-action="logout-to-landing"
+            ${examLocked ? 'disabled' : 'data-action="logout-to-landing"'}
             title="Cambiar participante o ingresar con otro ID"
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-45 disabled:cursor-not-allowed text-[#475569] hover:text-[#1E293B] text-xs font-bold transition-colors cursor-pointer"
           >
-            <i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-500"></i>
-            <span class="hidden sm:inline">Cambiar ID</span>
+            <i data-lucide="${examLocked ? 'lock' : 'log-out'}" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">Cambiar ID</span>
           </button>
         </div>
       </div>
@@ -2142,6 +2179,14 @@
 
     return `
       <div class="space-y-6">
+        <!-- Mini-barra de píldoras y contador de lecciones -->
+        ${window.LMS_CAMPUS_VIEWS.renderAprendeLessonPillHeader(
+          'module-1',
+          mod1.aprende,
+          state.completedLessons || {},
+          currentLesson.id
+        )}
+
         <!-- Pestañas de las 4 Lecciones -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           ${lessonTabsHtml}
@@ -2151,59 +2196,60 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                   ${escapeHtml(currentLesson.code)}
                 </span>
                 <span class="text-xs text-slate-400 font-mono">
                   Duración estimada: ${escapeHtml(currentLesson.duration)}
                 </span>
+                ${
+                  isLessonDone
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">✓ Lección completada y guardada</span>'
+                    : ''
+                }
               </div>
               <h3 class="text-xl sm:text-2xl font-bold text-white mt-2">
                 ${escapeHtml(currentLesson.title)}
               </h3>
             </div>
 
-            <button
-              type="button"
-              data-action="toggle-lesson-completed"
-              data-lesson-id="${currentLesson.id}"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                isLessonDone
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20'
-              }"
-            >
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              <span>${
-                isLessonDone
-                  ? 'Lección Completada'
-                  : 'Marcar Lección como Completada'
-              }</span>
-            </button>
+            <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border ${
+              isLessonDone
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-slate-800 border-slate-700 text-slate-200'
+            }">
+              Conceptos completados en esta lección: ${
+                window.LMS_STORAGE.getLessonTouchablesProgress(
+                  'module-1',
+                  currentLesson.id,
+                  state
+                ).completed
+              } de ${
+                window.LMS_STORAGE.getLessonTouchablesProgress(
+                  'module-1',
+                  currentLesson.id,
+                  state
+                ).total
+              }
+            </span>
           </div>
 
           <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
             ${escapeHtml(currentLesson.summary)}
           </p>
 
-          <!-- Conceptos Clave -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${keyConceptsHtml}
-          </div>
+          <!-- Explorador Interactivo SVG y Tarjetas Revelables -->
+          ${window.LMS_CAMPUS_VIEWS.renderInteractiveConceptExplorer(
+            'module-1',
+            currentLesson,
+            state
+          )}
 
           <!-- Contenido Interactivo Específico de la Lección -->
           ${specificLessonContentHtml}
 
-          <!-- Conclusión Clave de la Lección -->
-          <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-emerald-200 leading-relaxed">
-            <strong class="text-emerald-400">Conclusión Clave (${escapeHtml(
-              currentLesson.code
-            )}): </strong>
-            ${escapeHtml(currentLesson.takeaway)}
-          </div>
-
-          <!-- Bloc de Notas Personal por Lección + Botón Siguiente Lección -->
+          <!-- Bloc de Notas Personal por Lección -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <label
@@ -2215,22 +2261,6 @@
                   currentLesson.code
                 )}) • Guardado automático en localStorage
               </label>
-              ${
-                nextLessonId
-                  ? `
-                <button
-                  type="button"
-                  data-action="complete-and-next-lesson"
-                  data-current-lesson-id="${currentLesson.id}"
-                  data-next-lesson-id="${nextLessonId}"
-                  class="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Guardar e ir a la siguiente lección</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                </button>
-              `
-                  : ''
-              }
             </div>
             <textarea
               id="note-${currentLesson.id}"
@@ -2241,6 +2271,20 @@
               class="w-full rounded-lg bg-slate-900 border border-slate-800 p-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500"
             >${escapeHtml(noteText)}</textarea>
           </div>
+
+          <!-- Conclusión Clave Desbloqueable y Barra de Acción -->
+          ${window.LMS_CAMPUS_VIEWS.renderLessonConclusionGate({
+            moduleId: 'module-1',
+            lessonId: currentLesson.id,
+            lessonCode: currentLesson.code,
+            lessonTitle: currentLesson.title,
+            conclusionSummary: currentLesson.takeaway,
+            lessons: mod1.aprende,
+            completedMap: state.completedLessons || {},
+            unlockedMap: state.unlockedConclusions || {},
+            nextLessonId: nextLessonId,
+            state: state,
+          })}
         </div>
       </div>
     `;
@@ -2561,6 +2605,12 @@
             }
           </div>
         </div>
+
+        ${window.LMS_CAMPUS_VIEWS.renderVideoComprehensionQuiz(
+          'module-1',
+          mod1.videoQuizQuestions || [],
+          (state.videoQuizAnswers && state.videoQuizAnswers['module-1']) || {}
+        )}
       </div>
     `;
   }
@@ -2588,54 +2638,26 @@
       )
       .join('');
 
+    const exploredMap = (state.exploredLinks && state.exploredLinks['module-1']) || {};
+    const exploraProg = window.LMS_STORAGE.computeProcessTouchableProgress(
+      'module-1',
+      'explora',
+      state
+    );
     const docsCardsHtml = explora.officialDocuments
-      .map(
-        (doc) => `
-        <div class="bg-slate-950 border border-slate-800 hover:border-blue-500/40 rounded-xl p-5 flex flex-col justify-between space-y-4 transition-all">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                ${escapeHtml(doc.badge)}
-              </span>
-              <span class="text-[11px] text-slate-400 truncate">
-                ${escapeHtml(doc.organization)}
-              </span>
-            </div>
-            <h4 class="text-base font-bold text-white leading-snug">
-              ${escapeHtml(doc.title)}
-            </h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              ${escapeHtml(doc.description)}
-            </p>
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              ${doc.keyTopics
-                .map(
-                  (topic) => `
-                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-800">
-                  ${escapeHtml(topic)}
-                </span>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-            <span class="text-[11px] text-slate-500 font-mono truncate max-w-[60%]">
-              ${escapeHtml(doc.url)}
-            </span>
-            <a
-              href="${doc.url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"
-            >
-              <span>Abrir Documento Oficial</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>
-      `
+      .map((doc) =>
+        window.LMS_CAMPUS_VIEWS.renderTrackedTouchableLink({
+          moduleId: 'module-1',
+          resourceId: doc.id,
+          title: doc.title,
+          description: doc.description,
+          categoryBadge: doc.badge,
+          metaBadge: doc.organization,
+          tags: doc.keyTopics,
+          href: doc.url,
+          isExplored: Boolean(exploredMap[doc.id]),
+          actionLabel: 'Abrir Documento Oficial',
+        })
       )
       .join('');
 
@@ -2712,16 +2734,21 @@
 
         <!-- 2. Biblioteca de Documentos Famosos y Oficiales -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-400">
-              Fuentes Primarias y Guías Reconocidas
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-400">
+                Fuentes Primarias y Guías Reconocidas
+              </span>
+              <h3 class="text-xl font-bold text-white mt-1">
+                Biblioteca de Documentos Oficiales (ISO, INCIBE y Guías de Transición)
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Todos los enlaces abren en una nueva pestaña hacia los portales oficiales.
+              </p>
+            </div>
+            <span class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              Recursos explorados: ${exploraProg.completed} de ${exploraProg.total}
             </span>
-            <h3 class="text-xl font-bold text-white mt-1">
-              Biblioteca de Documentos Oficiales (ISO, INCIBE y Guías de Transición)
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Todos los enlaces abren en una nueva pestaña hacia los portales oficiales.
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2731,39 +2758,28 @@
 
         <!-- 3. Recurso Descargable Funcional: Plantilla SoA (.CSV compatible con Excel) -->
         <div class="bg-gradient-to-br from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/40 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                  Herramienta de Trabajo Auditable
-                </span>
-                ${
-                  state.soaDownloaded
-                    ? `<span class="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                        Plantilla descargada
-                      </span>`
-                    : ''
-                }
-              </div>
-              <h3 class="text-xl font-bold text-white">
-                ${escapeHtml(explora.soaTemplateTitle)}
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-                ${escapeHtml(explora.soaTemplateDescription)}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              data-action="download-soa-csv"
-              class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 shrink-0 transition-all cursor-pointer"
-            >
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Descargar Plantilla SoA (.CSV compatible con Excel)</span>
-            </button>
+          <div>
+            <h3 class="text-xl font-bold text-white">
+              ${escapeHtml(explora.soaTemplateTitle)}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed mt-1">
+              ${escapeHtml(explora.soaTemplateDescription)}
+            </p>
           </div>
+
+          ${window.LMS_CAMPUS_VIEWS.renderTrackedTouchableLink({
+            title: 'Plantilla Declaración de Aplicabilidad (SoA ISO/IEC 27001:2022)',
+            description:
+              'Descarga la plantilla SoA lista para Excel (.CSV UTF-8) con los 93 controles del Anexo A.',
+            categoryBadge: 'Herramienta de Trabajo Auditable',
+            metaBadge: 'CSV (Excel UTF-8)',
+            isDownloadButton: true,
+            downloadAction: 'download-soa-csv',
+            isExplored: Boolean(state.soaDownloaded),
+            actionLabel: state.soaDownloaded
+              ? 'Descargar Nuevamente Plantilla SoA (.CSV)'
+              : 'Descargar Plantilla SoA (.CSV compatible con Excel)',
+          })}
 
           <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90">
             <table class="w-full text-left border-collapse text-xs">
@@ -3280,34 +3296,25 @@
     const questions = comprueba.questions || [];
     const answeredCount = Object.keys(state.quizAnswers).length;
 
+    const passedComprueba = Boolean(
+      state.quizSubmitted && state.quizScore !== null && state.quizScore >= 70
+    );
+
     const questionsHtml = questions
       .map((q) => {
         const selectedIdx = state.quizAnswers[q.id];
-        const isAnswered = typeof selectedIdx === 'number';
-        const isCorrect = selectedIdx === q.correctIndex;
 
         const optsHtml = q.options
           .map((opt, optIdx) => {
             const isThisSelected = selectedIdx === optIdx;
-            let btnStyle =
-              'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800';
-
-            if (state.quizSubmitted) {
-              if (optIdx === q.correctIndex) {
-                btnStyle =
-                  'bg-emerald-500/20 border-emerald-500 text-emerald-200 font-bold';
-              } else if (isThisSelected) {
-                btnStyle =
-                  'bg-rose-500/20 border-rose-500 text-rose-200 font-semibold';
-              }
-            } else if (isThisSelected) {
-              btnStyle =
-                'bg-blue-600/25 border-blue-500 text-white font-semibold';
-            }
+            const btnStyle = isThisSelected
+              ? 'bg-blue-600/25 border-blue-500 text-white font-semibold'
+              : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800';
 
             return `
               <button
                 type="button"
+                ${state.quizSubmitted ? 'disabled' : ''}
                 data-action="select-quiz-answer"
                 data-question-id="${q.id}"
                 data-option-index="${optIdx}"
@@ -3342,37 +3349,18 @@
             <div class="space-y-2">
               ${optsHtml}
             </div>
-
-            ${
-              (state.quizSubmitted || isAnswered)
-                ? `<div class="p-3.5 rounded-lg border text-xs ${
-                    isCorrect
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                      : 'bg-blue-500/10 border-blue-500/30 text-blue-200'
-                  }">
-                    <p class="font-bold mb-1">
-                      ${
-                        isCorrect
-                          ? '¡Respuesta Correcta! Sustento Normativo:'
-                          : 'Explicación Normativa:'
-                      }
-                    </p>
-                    <p class="leading-relaxed">${escapeHtml(q.explanation)}</p>
-                  </div>`
-                : ''
-            }
           </div>
         `;
       })
       .join('');
 
-    return `
+    const compruebaInner = `
       <div class="space-y-6">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                Evaluación Formativa Sin Penalización • 10 Preguntas
+                Evaluación Ciega Protegida • 10 Preguntas
               </span>
               <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
                 ${escapeHtml(comprueba.title)}
@@ -3382,54 +3370,65 @@
               </p>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-              ${
-                state.quizScore !== null
-                  ? `<div class="px-4 py-2.5 rounded-xl border text-right ${
-                      state.quizScore >= 70
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                        : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                    }">
-                      <span class="text-[11px] block">Calificación</span>
-                      <span class="text-xl font-extrabold">${
-                        state.quizScore
-                      }%</span>
-                    </div>`
-                  : ''
-              }
-              <button
-                type="button"
-                data-action="reset-quiz"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
-              >
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                <span>Reiniciar Cuestionario</span>
-              </button>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 shrink-0">
+              Respondidas: ${answeredCount} / 10
+            </span>
+          </div>
+
+          ${
+            passedComprueba
+              ? `
+            <div class="rounded-xl border border-emerald-500/50 bg-emerald-950/45 text-emerald-100 p-5 flex items-center gap-3">
+              <i data-lucide="award" class="w-7 h-7 shrink-0 text-emerald-400"></i>
+              <div>
+                <div class="text-base font-extrabold">
+                  Calificación Obtenida: ${state.quizScore}% (Aprobado)
+                </div>
+                <p class="text-xs sm:text-sm opacity-90">
+                  Evaluación aprobada en evaluación ciega. Ya puedes continuar al Proceso Recuerda desde la barra inferior.
+                </p>
+              </div>
             </div>
-          </div>
-
-          <div class="space-y-5">
-            ${questionsHtml}
-          </div>
-
-          <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-xs sm:text-sm text-slate-300">
-              Preguntas respondidas:
-              <strong class="text-cyan-400">${answeredCount} / 10</strong>
-              (Nota mínima aprobatoria: 70%)
+          `
+              : `
+            <div class="space-y-5">
+              ${questionsHtml}
             </div>
 
-            <button
-              type="button"
-              data-action="submit-quiz"
-              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
-            >
-              Calcular Nota Final y Guardar en Progreso
-            </button>
-          </div>
+            ${
+              !state.quizSubmitted
+                ? `
+              <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-xs sm:text-sm text-slate-300">
+                  Preguntas respondidas:
+                  <strong class="text-cyan-400">${answeredCount} / 10</strong>
+                  (Nota mínima aprobatoria: 70%)
+                </div>
+
+                <button
+                  type="button"
+                  ${answeredCount < questions.length ? 'disabled' : ''}
+                  data-action="submit-quiz"
+                  class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
+                >
+                  Registrar y Finalizar Evaluación (${answeredCount}/${questions.length})
+                </button>
+              </div>
+            `
+                : ''
+            }
+          `
+          }
         </div>
       </div>
     `;
+    return window.LMS_CAMPUS_VIEWS.renderExamSecurityWrapper(
+      'mod1-comprueba',
+      'Cuestionario Formativo — Módulo 1 (ISO 27001/27002)',
+      state.quizSubmitted,
+      state,
+      compruebaInner
+    );
   }
 
   // --- PROCESO 8: RECUERDA (INFOGRAFÍA INTERACTIVA 5 PILARES + LOGRO) ---
@@ -3440,23 +3439,38 @@
       pillars.find((p) => p.id === state.selectedRecuerdaPillarId) ||
       pillars[0];
 
+    const revRecuerda =
+      (state.reviewedRecuerdaPillars && state.reviewedRecuerdaPillars['module-1']) || {};
+    const reviewedCount = pillars.filter((p) => Boolean(revRecuerda[p.id])).length;
+
     const pillarBtnsHtml = pillars
       .map((pillar) => {
         const isSelected = pillar.id === selectedPillar.id;
+        const isReviewed = Boolean(revRecuerda[pillar.id]);
         return `
           <button
             type="button"
             data-action="select-recuerda-pillar"
+            data-module-id="module-1"
             data-pillar-id="${pillar.id}"
             class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2 cursor-pointer ${
               isSelected
                 ? 'bg-blue-600/25 border-blue-500 text-white shadow-lg'
+                : isReviewed
+                ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-100'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800/80'
             }"
           >
-            <span class="text-[11px] font-bold uppercase text-cyan-400">
-              Pilar ${pillar.number} de 5
-            </span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold uppercase text-cyan-400">
+                Pilar ${pillar.number} de 5
+              </span>
+              ${
+                isReviewed
+                  ? '<span class="text-[10px] font-extrabold text-emerald-400">✓ Revisado</span>'
+                  : ''
+              }
+            </div>
             <p class="text-xs font-bold leading-snug line-clamp-3">
               ${escapeHtml(pillar.title)}
             </p>
@@ -3499,16 +3513,21 @@
     return `
       <div class="space-y-6">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              Síntesis Visual de Alto Impacto • 5 Pilares del Módulo 1
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                Síntesis Visual de Alto Impacto • 5 Pilares del Módulo 1
+              </span>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
+                ${escapeHtml(recuerda.title)}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                ${escapeHtml(recuerda.subtitle)}
+              </p>
+            </div>
+            <span class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              Tarjetas resumen revisadas: ${reviewedCount} de ${pillars.length}
             </span>
-            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
-              ${escapeHtml(recuerda.title)}
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              ${escapeHtml(recuerda.subtitle)}
-            </p>
           </div>
 
           <!-- Selector de los 5 Pilares -->
@@ -3549,50 +3568,6 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
             ${allPillarsSummaryHtml}
           </div>
-
-          <!-- Botón Final "Completar Módulo 1" y Notificación de Logro -->
-          <div class="pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-xs sm:text-sm text-slate-300">
-              Haz clic en el botón final para acreditar el 100% de los procesos del Módulo 1 en tu barra de progreso global.
-            </div>
-            <button
-              type="button"
-              data-action="complete-all-module-1"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition-all cursor-pointer"
-            >
-              <i data-lucide="award" class="w-5 h-5"></i>
-              <span>Completar Módulo 1</span>
-            </button>
-          </div>
-
-          ${
-            state.module1CompletedBanner
-              ? `
-            <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-400/60 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl fade-in-view">
-              <div class="flex items-center gap-3.5">
-                <div class="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                  <i data-lucide="award" class="w-7 h-7"></i>
-                </div>
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    ¡Logro Desbloqueado • 100% Módulo 1 Completado!
-                  </span>
-                  <h5 class="text-base sm:text-lg font-extrabold text-white">
-                    Has dominado el SGSI bajo ISO/IEC 27001:2022 e ISO/IEC 27002:2022
-                  </h5>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-action="open-certificate-modal"
-                class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs sm:text-sm shrink-0 cursor-pointer"
-              >
-                Abrir Mi Certificado Ahora
-              </button>
-            </div>
-          `
-              : ''
-          }
         </div>
       </div>
     `;
@@ -3612,6 +3587,7 @@
         ? processesMeta[currentIndex + 1]
         : null;
     const isCompleted = Boolean(state.completedProcesses[currentMeta.id]);
+    const lockAprendeBtn = false;
 
     const processPillsHtml = processesMeta
       .map((p) => {
@@ -3698,24 +3674,6 @@
                 </p>
               </div>
             </div>
-
-            <button
-              type="button"
-              data-action="toggle-process-completed"
-              data-process-id="${currentMeta.id}"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-                isCompleted
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
-              }"
-            >
-              <i data-lucide="check-circle-2" class="w-4 h-4 ${
-                isCompleted ? 'text-emerald-400' : 'text-slate-400'
-              }"></i>
-              <span>${
-                isCompleted ? 'Proceso Completado' : 'Marcar como Completado'
-              }</span>
-            </button>
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto pt-2 pb-1">
@@ -3726,61 +3684,31 @@
         <!-- Contenido del Proceso Pedagógico Activo -->
         ${processBodyHtml}
 
-        <!-- Pie de Navegación Secuencial entre los 8 Procesos -->
-        <footer class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          ${
-            prevProc
-              ? `
-              <button
-                type="button"
-                data-action="select-process"
-                data-process-id="${prevProc.id}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs sm:text-sm font-semibold cursor-pointer"
-              >
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Anterior: ${escapeHtml(prevProc.title)}</span>
-              </button>
-            `
-              : `
-              <button
-                type="button"
-                data-action="select-section-0"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs sm:text-sm font-semibold cursor-pointer"
-              >
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Volver a Sección 0: Bienvenida</span>
-              </button>
-            `
-          }
-
-          ${
-            nextProc
-              ? `
-              <button
-                type="button"
-                data-action="complete-and-next-process"
-                data-current-process-id="${currentMeta.id}"
-                data-next-process-id="${nextProc.id}"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-bold shadow-lg cursor-pointer"
-              >
-                <span>Completar y Continuar a ${escapeHtml(
-                  nextProc.title
-                )}</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-            `
-              : `
-              <button
-                type="button"
-                data-action="open-certificate-modal"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer"
-              >
-                <i data-lucide="award" class="w-4 h-4"></i>
-                <span>Ver Estado de Certificación</span>
-              </button>
-            `
-          }
-        </footer>
+        <!-- Pie de Navegación Secuencial Bloqueado Hasta 100% Tocables -->
+        ${(() => {
+          const touch = window.LMS_STORAGE.computeProcessTouchableProgress(
+            'module-1',
+            currentMeta.id,
+            state
+          );
+          return window.LMS_CAMPUS_VIEWS.renderProcessBottomBar({
+            completedCount: touch.completed,
+            totalCount: touch.total,
+            counterLabel: touch.counterLabel,
+            prevLabel: prevProc
+              ? 'Anterior: ' + prevProc.title
+              : 'Volver a Sección 0',
+            prevActionAttr: prevProc
+              ? `data-action="select-process" data-process-id="${prevProc.id}"`
+              : 'data-action="select-section-0"',
+            nextLabel: nextProc
+              ? 'Continuar al siguiente proceso'
+              : 'Continuar al Módulo 2',
+            nextActionAttr: nextProc
+              ? `data-action="complete-and-next-process" data-module-id="module-1" data-current-process-id="${currentMeta.id}" data-next-process-id="${nextProc.id}"`
+              : `data-action="complete-all-module-1"`,
+          });
+        })()}
       </div>
     `;
   }
@@ -3788,20 +3716,189 @@
   // ==========================================================================
   // 5. MODAL DE CERTIFICADO Y REQUISITOS
   // ==========================================================================
-  function renderCertificateModal(state, metrics) {
-    const hasPassedQuiz =
-      (state.finalExamScore !== null && state.finalExamScore >= 70) ||
-      (state.quizScore !== null &&
-        state.quizScore >= 70 &&
-        (state.mod2QuizScore === null || state.mod2QuizScore >= 70) &&
-        (state.mod3QuizScore === null || state.mod3QuizScore >= 70) &&
-        (state.mod4QuizScore === null || state.mod4QuizScore >= 70));
-    const isApprovalUnlocked =
-      metrics.progressPercentage === 100 && hasPassedQuiz;
-    const isParticipationUnlocked = metrics.progressPercentage >= 80;
+  function renderCertificateModal(state, metrics, uiState) {
+    const uState = uiState || {};
+    const activeTab = uState.certModalTab || 'modules';
+    const moduleCerts = window.LMS_STORAGE.computeModuleCertificates(state);
+    const finalStatus = window.LMS_STORAGE.computeFinalCourseCertificateStatus(state);
+    const activeModCert =
+      moduleCerts.find(
+        (m) => m.moduleId === uState.certModalSelectedModId && m.isUnlocked
+      ) || null;
+    const issueDate = new Date().toLocaleDateString('es-PE', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const canPrintActive =
+      (activeTab === 'final' && finalStatus.isUnlocked) ||
+      (activeTab === 'modules' && Boolean(activeModCert));
+
+    const moduleCardsHtml = moduleCerts
+      .map(
+        (mc) => `
+        <div class="rounded-xl border p-4 space-y-3 ${
+          mc.isUnlocked
+            ? 'bg-emerald-950/25 border-emerald-500/45'
+            : 'bg-slate-950/75 border-slate-800'
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              ${escapeHtml(mc.code)} • ${escapeHtml(mc.hoursLabel)}
+            </span>
+            ${
+              mc.isUnlocked
+                ? `<span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Desbloqueado</span></span>`
+                : `<span class="inline-flex items-center gap-1 text-xs font-bold text-slate-400"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i><span>Bloqueado</span></span>`
+            }
+          </div>
+          <h4 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(mc.title)}</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+              <span class="text-[10px] text-slate-400 block">Avance del Módulo</span>
+              <span class="font-bold text-white">${mc.completedProcessesCount} / ${mc.totalProcessesCount} procesos</span>
+            </div>
+            <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+              <span class="text-[10px] text-slate-400 block">Nota Comprueba</span>
+              <span class="font-extrabold ${mc.passedExam ? 'text-emerald-400' : 'text-amber-300'}">${
+                mc.score !== null ? `${mc.score}%` : 'Pendiente (≥ 70%)'
+              }</span>
+            </div>
+          </div>
+          ${
+            mc.isUnlocked
+              ? `<button type="button" data-action="select-cert-modal-module" data-module-id="${escapeHtml(mc.moduleId)}" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-2"><i data-lucide="award" class="w-4 h-4"></i><span>${
+                  uState.certModalSelectedModId === mc.moduleId
+                    ? 'Certificado Visible Abajo'
+                    : 'Ver e Imprimir Certificado del Módulo'
+                }</span></button>`
+              : `<button type="button" data-action="go-to-module-from-cert" data-module-id="${escapeHtml(mc.moduleId)}" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Continuar ${escapeHtml(mc.code)} para desbloquear →</button>`
+          }
+        </div>
+      `
+      )
+      .join('');
+
+    const modCertCardHtml = activeModCert
+      ? `
+      <div class="space-y-3 pt-2">
+        <div class="no-print flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            Certificado Oficial — ${escapeHtml(activeModCert.code)} (${escapeHtml(activeModCert.hoursLabel)})
+          </span>
+          <button type="button" data-action="print-certificate" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimir / PDF</span>
+          </button>
+        </div>
+        ${window.LMS_CAMPUS_VIEWS.renderCyberCertificateCard({
+          id: 'module-certificate-printable',
+          nameDisplayId: 'certificate-student-name-display',
+          certificateTitle: `CERTIFICADO DE APROBACIÓN — ${activeModCert.code}`,
+          subtitlePrefix: `POR HABER COMPLETADO Y APROBADO SATISFACTORIAMENTE EL ${activeModCert.code} DEL PROGRAMA DE CIBERSEGURIDAD (G4-CIBER-2026):`,
+          programTitle: `${activeModCert.title} (${activeModCert.frameworkBadge})`,
+          studentName: state.studentName,
+          studentDni: state.studentDni,
+          studentOrganization: state.studentOrganization,
+          hoursLabel: activeModCert.hoursLabel,
+          gradePercent: activeModCert.score,
+          verificationCode: activeModCert.verificationCode,
+          issueDate: issueDate,
+          frameworkMetrics: [
+            { label: `MOD${activeModCert.moduleNumber}`, value: activeModCert.score ?? 100, color: '#0284C7' },
+            { label: 'PROC', value: 100, color: '#0D9488' },
+            { label: 'HRS', value: 100, color: '#D97706' },
+            { label: 'NOTA', value: activeModCert.score ?? 100, color: '#059669' },
+          ],
+        })}
+      </div>
+    `
+      : '';
+
+    const finalTabHtml = finalStatus.isUnlocked
+      ? window.LMS_CAMPUS_VIEWS.renderCyberCertificateCard({
+          id: 'certificate-printable-area',
+          nameDisplayId: 'certificate-student-name-display',
+          certificateTitle: 'CERTIFICADO DE APROBACIÓN',
+          subtitlePrefix:
+            'POR HABER CULMINADO Y APROBADO SATISFACTORIAMENTE EL PROGRAMA ESPECIALIZADO EN CIBERSEGURIDAD (G4-CIBER-2026):',
+          programTitle:
+            'MARCOS Y BUENAS PRÁCTICAS DE CIBERSEGURIDAD: ISO/IEC 27001/27002:2022, NIST CSF 2.0 Y CIS CONTROLS v8.1',
+          studentName: state.studentName,
+          studentDni: state.studentDni,
+          studentOrganization: state.studentOrganization,
+          hoursLabel: finalStatus.hoursLabel,
+          gradePercent: finalStatus.finalExamScore,
+          verificationCode: finalStatus.verificationCode,
+          issueDate: issueDate,
+          frameworkMetrics: [
+            { label: 'ISO', value: state.quizScore ?? 100, color: '#0284C7' },
+            { label: 'NIST', value: state.mod2QuizScore ?? 100, color: '#0D9488' },
+            { label: 'CIS', value: state.mod3QuizScore ?? 100, color: '#D97706' },
+            { label: 'FINAL', value: finalStatus.finalExamScore ?? 100, color: '#059669' },
+          ],
+        })
+      : `
+      <div id="final-certificate-locked-panel" class="rounded-2xl border-2 border-amber-500/40 bg-slate-950/90 p-6 sm:p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-2 max-w-xl mx-auto">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            Credencial Bloqueada • Sin Vista Previa
+          </span>
+          <h4 class="text-lg sm:text-xl font-extrabold text-white">
+            El Certificado Final se desbloquea únicamente al finalizar el curso al 100%
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Por integridad académica, no se muestra vista previa del certificado final hasta completar los 4 módulos y aprobar la Evaluación Final (≥ 70%).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-left text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Sección 0</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.sectionZeroDone ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${finalStatus.sectionZeroDone ? 'Completada' : 'Pendiente de completar'}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Módulos 1 al 4</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.allModulesDone ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${finalStatus.completedModulesCount} / 4 completados (8/8 procesos)</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-200">
+              <span>Evaluación Final</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 ${finalStatus.finalExamPassed ? 'text-emerald-400' : 'text-slate-600'}"></i>
+            </div>
+            <p class="text-slate-400">${
+              finalStatus.finalExamScore !== null
+                ? `Nota actual: ${finalStatus.finalExamScore}% (mín. 70%)`
+                : 'Pendiente (mínimo 70%)'
+            }</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button type="button" data-action="select-final-exam" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold cursor-pointer">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Ir a Evaluación Final</span>
+          </button>
+          <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Acredita 24 horas académicas al finalizar</span>
+          </span>
+        </div>
+      </div>
+    `;
 
     return `
-      <div class="relative w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-8">
+      <div class="relative w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-6">
         <div class="p-5 sm:p-6 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-4 no-print">
           <div class="flex items-center gap-3">
             <div class="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
@@ -3809,183 +3906,80 @@
             </div>
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
-                Credenciales Académicas • G4-CIBER-2026
+                Acreditación Digital • G4-CIBER-2026
               </span>
               <h3 class="text-lg sm:text-xl font-bold text-white">
-                Estado de Certificación y Requisitos
+                Certificados por Módulo y Certificado Final del Curso
               </h3>
             </div>
           </div>
-
-          <button
-            type="button"
-            data-action="close-certificate-modal"
-            class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
-            aria-label="Cerrar modal"
-          >
+          <button type="button" data-action="close-certificate-modal" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer" aria-label="Cerrar modal">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+        <div class="p-5 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
             <div class="flex-1">
               <label for="input-student-name" class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                Nombre del participante para el Certificado:
+                Nombre del participante para los Certificados:
               </label>
-              <input
-                id="input-student-name"
-                type="text"
-                value="${escapeHtml(state.studentName)}"
-                placeholder="Ingresa tus nombres y apellidos"
-                class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500"
-              />
+              <input id="input-student-name" type="text" value="${escapeHtml(state.studentName)}" placeholder="Ingresa tus nombres y apellidos" class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
             </div>
             <div class="text-right shrink-0">
               <span class="text-xs text-slate-400 block">Avance Global</span>
-              <span class="text-2xl font-extrabold text-cyan-400">${
-                metrics.progressPercentage
-              }%</span>
-              <span class="text-[11px] text-slate-400 block">(${
-                metrics.completedUnits
-              }/${metrics.totalTrackableUnits} unidades)</span>
+              <span class="text-2xl font-extrabold text-cyan-400">${metrics.progressPercentage}%</span>
+              <span class="text-[11px] text-slate-400 block">(${metrics.completedUnits}/${metrics.totalTrackableUnits} unidades)</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
-            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-amber-400">
-                  Certificado de Aprobación
-                </span>
-                <i data-lucide="${
-                  isApprovalUnlocked ? 'check-circle-2' : 'lock'
-                }" class="w-4 h-4 ${
-      isApprovalUnlocked ? 'text-emerald-400' : 'text-slate-500'
-    }"></i>
-              </div>
-              <ul class="space-y-1.5 text-xs text-slate-300">
-                <li class="flex items-center gap-2">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 ${
-                    metrics.progressPercentage === 100
-                      ? 'text-emerald-400'
-                      : 'text-slate-600'
-                  }"></i>
-                  <span>100% de procesos completados (Actual: ${
-                    metrics.progressPercentage
-                  }%)</span>
-                </li>
-                <li class="flex items-center gap-2">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 ${
-                    hasPassedQuiz ? 'text-emerald-400' : 'text-slate-600'
-                  }"></i>
-                  <span>Nota ≥ 70% en Cuestionario Formativo (Actual: ${
-                    state.quizScore !== null ? state.quizScore + '%' : 'Pendiente'
-                  })</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-cyan-400">
-                  Constancia de Participación
-                </span>
-                <i data-lucide="${
-                  isParticipationUnlocked ? 'check-circle-2' : 'lock'
-                }" class="w-4 h-4 ${
-      isParticipationUnlocked ? 'text-emerald-400' : 'text-slate-500'
-    }"></i>
-              </div>
-              <ul class="space-y-1.5 text-xs text-slate-300">
-                <li class="flex items-center gap-2">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 ${
-                    isParticipationUnlocked ? 'text-emerald-400' : 'text-slate-600'
-                  }"></i>
-                  <span>Al menos 80% de avance en procesos de aprendizaje</span>
-                </li>
-                <li class="flex items-center gap-2">
-                  <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
-                  <span>Acredita 24 horas académicas (Modalidad 100% Asíncrona)</span>
-                </li>
-              </ul>
-            </div>
+          <div class="no-print flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <button type="button" data-action="select-cert-modal-tab" data-tab="modules" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+              activeTab === 'modules'
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm'
+                : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+            }">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Certificados por Módulo (${moduleCerts.filter((m) => m.isUnlocked).length}/4)</span>
+            </button>
+            <button type="button" data-action="select-cert-modal-tab" data-tab="final" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+              activeTab === 'final'
+                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+            }">
+              <i data-lucide="${finalStatus.isUnlocked ? 'award' : 'lock'}" class="w-4 h-4"></i>
+              <span>Certificado Final del Curso (24 Hrs)</span>
+            </button>
           </div>
 
-          <div id="certificate-printable-area" class="relative rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-blue-950/60 to-slate-950 border-2 border-amber-500/40 text-center space-y-4 shadow-xl">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-400 mx-auto">
-              <i data-lucide="shield-check" class="w-8 h-8"></i>
-            </div>
-
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-              ${
-                isApprovalUnlocked
-                  ? 'Certificado Oficial de Aprobación'
-                  : isParticipationUnlocked
-                  ? 'Constancia de Participación'
-                  : 'Vista Previa de Credencial Académica'
-              }
-            </p>
-
-            <h4 id="certificate-student-name-display" class="text-xl sm:text-2xl font-extrabold text-white">
-              ${escapeHtml(state.studentName || 'Estudiante G4-CIBER')}
-            </h4>
-            ${
-              state.studentDni
-                ? `<p class="text-xs font-mono text-amber-300 font-bold">DNI / Documento: ${escapeHtml(
-                    state.studentDni
-                  )}</p>`
-                : ''
-            }
-
-            <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-              Por haber desarrollado el programa especializado autogestionado
-              <strong class="text-white">&ldquo;Marcos y Buenas Prácticas de Ciberseguridad&rdquo;</strong>
-              (Código: <span class="text-cyan-300 font-mono">G4-CIBER-2026</span>),
-              alineado a los estándares internacionales
-              <strong class="text-amber-300">ISO/IEC 27001:2022, ISO/IEC 27002:2022, NIST CSF 2.0 y CIS Controls v8.1</strong>
-              con una duración de 24 horas.
-            </p>
-
-            <div class="pt-3 flex items-center justify-center gap-6 text-xs text-slate-400 border-t border-slate-800/80">
-              <span>Modalidad: 100% Asíncrono</span>
-              <span>•</span>
-              <span>Calificación: <strong class="text-emerald-400">${
-                state.quizScore !== null ? state.quizScore + '%' : 'En curso'
-              }</strong></span>
-            </div>
-          </div>
+          ${
+            activeTab === 'modules'
+              ? `<div class="space-y-5"><div class="no-print grid grid-cols-1 md:grid-cols-2 gap-4">${moduleCardsHtml}</div>${modCertCardHtml}</div>`
+              : finalTabHtml
+          }
         </div>
 
         <div class="p-4 sm:p-5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
-          <button
-            type="button"
-            data-action="reset-all-progress"
-            class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
-          >
+          <button type="button" data-action="reset-all-progress" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-400 transition-colors cursor-pointer">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>Reiniciar progreso guardado en localStorage</span>
           </button>
 
           <div class="flex items-center gap-3">
-            <button
-              type="button"
-              data-action="print-certificate"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                isParticipationUnlocked || isApprovalUnlocked
-                  ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 hover:from-amber-400 hover:to-yellow-400'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }"
-            >
+            ${
+              finalStatus.isUnlocked
+                ? `<button type="button" data-action="select-closure" class="px-4 py-2 rounded-xl bg-[#C13B2A] hover:bg-[#A63122] text-white text-xs sm:text-sm font-bold cursor-pointer">Ir a Sección de Cierre</button>`
+                : ''
+            }
+            <button type="button" ${canPrintActive ? 'data-action="print-certificate"' : 'disabled'} class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              canPrintActive
+                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 hover:from-amber-400 hover:to-yellow-400 cursor-pointer'
+                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
               <i data-lucide="printer" class="w-4 h-4"></i>
               <span>Imprimir / Guardar PDF</span>
             </button>
-
-            <button
-              type="button"
-              data-action="close-certificate-modal"
-              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer"
-            >
+            <button type="button" data-action="close-certificate-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold cursor-pointer">
               Cerrar
             </button>
           </div>
